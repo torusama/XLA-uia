@@ -36,29 +36,21 @@ BoneScope là project seminar so sánh **ViT-Detail**, **ViT Linear** và **Effi
 
 ![Cùng một ảnh BTXRD, ground truth và mask của ViT-Detail, ViT Linear và EfficientViT](material/three-model-comparison.png)
 
-### Phân vùng qua từng ảnh
+*Cùng một ảnh X-quang và ground truth đặt cạnh mask dự đoán của ba mô hình.*
+
+<details>
+<summary><strong>Xem clip phân vùng qua từng ảnh</strong> · 10 giây</summary>
 
 ![BoneScope chuyển giữa ViT-Detail, ViT Linear và EfficientViT rồi so sánh mask của cả ba trên hai ảnh X-quang](material/live-segmentation-loop.webp)
 
-### Báo cáo và lịch sử suy luận
+</details>
+
+<details>
+<summary><strong>Xem clip báo cáo và lịch sử suy luận</strong> · 11 giây</summary>
 
 ![BoneScope chuyển qua các biểu đồ của báo cáo rồi mở lịch sử Dice của cả ba mô hình](material/inference-history-loop.webp)
 
-### Biểu đồ đánh giá ba mô hình
-
-Lượt chạy trên CPU với 560 ảnh test BTXRD đã kiểm tra, mỗi mô hình chạy một lượt forward trên mỗi ảnh.
-
-![Dice, IoU gộp pixel và tỷ lệ tô nhầm trên ảnh bình thường của ba mô hình](material/accuracy.png)
-
-![Precision, recall và độ chính xác pixel của ba mô hình](material/precision-recall.png)
-
-![Biểu đồ Dice trên từng ảnh có u cho ba cặp mô hình](material/paired-dice.png)
-
-![Độ trễ, độ trễ p95 và số ảnh mỗi giây của ba mô hình](material/latency.png)
-
-![Mức sử dụng RAM và CPU của ba mô hình](material/resources.png)
-
-![Số tham số và GFLOPs mỗi lượt suy luận của ba mô hình](material/complexity.png)
+</details>
 
 ## Kiến trúc
 
@@ -189,7 +181,29 @@ Lượt chạy ViT Mask Transformer trước đây đạt 62,38% Dice và 45,33%
 
 Demo dùng một lượt forward mỗi mô hình trên mỗi ảnh. Dice/IoU trên ảnh đang xem là số đo từng ảnh. Khi mask dự đoán và ground truth cùng rỗng, cả hai chỉ số bằng 1. Báo cáo theo lô có thêm Dice/IoU pixel gộp và tính ảnh bình thường là tô nhầm khi có ít nhất một pixel foreground dự đoán. Độ trễ đo lượt forward, RAM lấy theo RSS tiến trình, VRAM dựa trên vùng tensor PyTorch cấp phát và GFLOPs dựa trên các toán tử bộ đếm PyTorch hỗ trợ.
 
-Trước khi chạy theo lô, backend kiểm tra ảnh đọc được, đúng kích thước và SHA-256, khớp annotation và mask, rồi bỏ ảnh trùng byte. Tập đã lọc gồm 279 ảnh có u và 281 ảnh bình thường. Web và ZIP dùng chung biểu đồ Matplotlib.
+Trước khi chạy theo lô, backend kiểm tra ảnh đọc được, đúng kích thước và SHA-256, khớp annotation và mask, rồi bỏ ảnh trùng byte. Biểu đồ bên dưới lấy từ lượt chạy trên CPU với đủ **560 ảnh đã kiểm tra** (279 ảnh có u và 281 ảnh bình thường). Web và ZIP dùng chung biểu đồ Matplotlib.
+
+<details>
+<summary><strong>Chất lượng phân vùng</strong> · độ khớp mask, tô nhầm và Dice từng ảnh</summary>
+
+![Dice, IoU gộp pixel và tỷ lệ tô nhầm trên ảnh bình thường của ba mô hình](material/accuracy.png)
+
+![Precision, recall và độ chính xác pixel của ba mô hình](material/precision-recall.png)
+
+![Biểu đồ Dice trên từng ảnh có u cho ba cặp mô hình](material/paired-dice.png)
+
+</details>
+
+<details>
+<summary><strong>Hiệu năng suy luận</strong> · tốc độ, tài nguyên và kích thước mô hình</summary>
+
+![Độ trễ, độ trễ p95 và số ảnh mỗi giây của ba mô hình](material/latency.png)
+
+![Mức sử dụng RAM và CPU của ba mô hình](material/resources.png)
+
+![Số tham số và GFLOPs mỗi lượt suy luận của ba mô hình](material/complexity.png)
+
+</details>
 
 ## Tài liệu
 

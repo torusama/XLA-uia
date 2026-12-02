@@ -32,33 +32,25 @@ BoneScope compares **ViT-Detail**, **ViT Linear**, and **EfficientViT-Seg-B1** f
 - After a completed run, view the aggregate charts and download a ZIP with PNG charts, per-image CSV, summary data, and the exact test-image selection.
 - Filter SQLite-backed inference history by session or batch run, expand charts, and export CSV.
 
-## Gallery
+## Demo
 
 ![One BTXRD image, its ground truth, and masks predicted by ViT-Detail, ViT Linear, and EfficientViT](material/three-model-comparison.png)
 
-### Live segmentation
+*The same X-ray and ground truth are shown alongside all three predicted masks.*
+
+<details>
+<summary><strong>Watch live segmentation</strong> · 10 s</summary>
 
 ![BoneScope switches between ViT-Detail, ViT Linear, and EfficientViT and compares their masks on successive X-rays](material/live-segmentation-loop.webp)
 
-### Batch report and inference history
+</details>
+
+<details>
+<summary><strong>Watch batch reports and inference history</strong> · 11 s</summary>
 
 ![BoneScope switches among batch charts and opens the three-model Dice history](material/inference-history-loop.webp)
 
-### Three-model evaluation charts
-
-Local CPU batch on 560 verified BTXRD test images, with one forward pass per model per image.
-
-![Three-model comparison of pooled Dice, pooled IoU, and false positives on normal images](material/accuracy.png)
-
-![Three-model comparison of precision, recall, and pixel accuracy](material/precision-recall.png)
-
-![Pairwise Dice scatter plots for all three models on tumor images](material/paired-dice.png)
-
-![Three-model comparison of latency, p95 latency, and throughput](material/latency.png)
-
-![Three-model comparison of CPU and memory usage](material/resources.png)
-
-![Three-model comparison of parameter count and GFLOPs per forward pass](material/complexity.png)
+</details>
 
 ## Architecture
 
@@ -189,7 +181,29 @@ The earlier ViT Mask Transformer run recorded 62.38% pixel micro Dice and 45.33%
 
 The demo uses one forward pass per model per image. It reports per-image Dice and IoU. When both masks are empty, each score is 1. Batch reports also include pixel-pooled Dice and IoU and flag a normal image at one or more predicted foreground pixels. Latency measures the forward pass. RAM uses process RSS, VRAM uses PyTorch tensor allocations, and GFLOPs reflect operators supported by the PyTorch counter.
 
-Before a demo batch run, the backend checks image decoding, dimensions, SHA-256, annotation and mask consistency, and byte-level duplicates. The current selection contains 279 tumor images and 281 normal images. The browser and ZIP share the same Matplotlib charts.
+Before a demo batch run, the backend checks image decoding, dimensions, SHA-256, annotation and mask consistency, and byte-level duplicates. The charts below come from a local CPU run on all **560 verified images** (279 with tumors and 281 normal). The browser and ZIP share the same Matplotlib charts.
+
+<details>
+<summary><strong>Segmentation quality</strong> · overlap, false positives, and per-image Dice</summary>
+
+![Three-model comparison of pooled Dice, pooled IoU, and false positives on normal images](material/accuracy.png)
+
+![Three-model comparison of precision, recall, and pixel accuracy](material/precision-recall.png)
+
+![Pairwise Dice scatter plots for all three models on tumor images](material/paired-dice.png)
+
+</details>
+
+<details>
+<summary><strong>Inference performance</strong> · speed, resource usage, and model size</summary>
+
+![Three-model comparison of latency, p95 latency, and throughput](material/latency.png)
+
+![Three-model comparison of CPU and memory usage](material/resources.png)
+
+![Three-model comparison of parameter count and GFLOPs per forward pass](material/complexity.png)
+
+</details>
 
 ## Documentation
 
