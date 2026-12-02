@@ -6,10 +6,7 @@
   Xem dự đoán của ViT-Detail, ViT Linear và EfficientViT cạnh mask ground truth trên BTXRD.
 </p>
 
-<p align="center">
-  <a href="README.md"><img alt="Language: English" src="https://img.shields.io/badge/LANGUAGE-ENGLISH-2563eb?style=for-the-badge"></a>
-  <a href="README.vi.md"><img alt="Ngôn ngữ: Tiếng Việt" src="https://img.shields.io/badge/NG%C3%94N%20NG%E1%BB%AE-TI%E1%BA%BENG%20VI%E1%BB%86T-20604a?style=for-the-badge"></a>
-</p>
+<p align="center">Tiếng Việt · English in <code>README.md</code></p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&amp;logoColor=white">
@@ -20,16 +17,6 @@
 </p>
 
 <p align="center"><strong>Seminar Xử lý ảnh · Phân vùng u xương trên BTXRD</strong></p>
-
-<p align="center">
-  <a href="#tổng-quan">Tổng quan</a> ·
-  <a href="#tính-năng">Tính năng</a> ·
-  <a href="#minh-họa">Minh họa</a> ·
-  <a href="#kiến-trúc">Kiến trúc</a> ·
-  <a href="#chạy-nhanh">Chạy nhanh</a> ·
-  <a href="#đánh-giá">Đánh giá</a> ·
-  <a href="#tài-liệu">Tài liệu</a>
-</p>
 
 ---
 
@@ -49,31 +36,29 @@ BoneScope là project seminar so sánh **ViT-Detail**, **ViT Linear** và **Effi
 
 ![Cùng một ảnh BTXRD, ground truth và mask của ViT-Detail, ViT Linear và EfficientViT](material/three-model-comparison.png)
 
-| Phân vùng với ViT-Detail | Phân vùng với EfficientViT |
-| --- | --- |
-| <a href="material/ViT-seg.png"><img src="material/ViT-seg.png" width="440" alt="Ảnh X-quang gối, mask ground truth và vùng u ViT dự đoán"></a> | <a href="material/EViT-seg.png"><img src="material/EViT-seg.png" width="440" alt="Ảnh X-quang vai, mask ground truth và vùng u EfficientViT dự đoán"></a> |
+### Phân vùng qua từng ảnh
 
-### Phân vùng qua từng ảnh · 0:16
+![BoneScope chuyển giữa ViT-Detail, ViT Linear và EfficientViT rồi so sánh mask của cả ba trên hai ảnh X-quang](material/live-segmentation-loop.webp)
 
-![Ảnh động lặp lại cảnh ViT và EfficientViT lần lượt phân vùng trên nhiều ảnh X-quang](material/live-segmentation-loop.webp)
+### Báo cáo và lịch sử suy luận
 
-[Video MP4 gốc](material/chay-tung-fig-evit-vit.mp4)
+![BoneScope chuyển qua các biểu đồ của báo cáo rồi mở lịch sử Dice của cả ba mô hình](material/inference-history-loop.webp)
 
-### Lịch sử độ trễ và tốc độ xử lý · 0:52
+### Biểu đồ đánh giá ba mô hình
 
-![Ảnh động lặp lại cảnh biểu đồ độ trễ và tốc độ cập nhật qua từng lượt chạy](material/inference-history-loop.webp)
+Lượt chạy trên CPU với 560 ảnh test BTXRD đã kiểm tra, mỗi mô hình chạy một lượt forward trên mỗi ảnh.
 
-[Video MP4 gốc](material/vid-compare-vit-evit.mp4)
+![Dice, IoU gộp pixel và tỷ lệ tô nhầm trên ảnh bình thường của ba mô hình](material/accuracy.png)
 
-### Biểu đồ minh họa từ lượt chạy ViT-Detail và EfficientViT
+![Precision, recall và độ chính xác pixel của ba mô hình](material/precision-recall.png)
 
-| Độ chính xác tổng hợp | Dice trên từng ảnh có u |
-| --- | --- |
-| <a href="material/accuracy.png"><img src="material/accuracy.png" width="440" alt="Dice và IoU pixel gộp cùng tỷ lệ tô nhầm trên ảnh bình thường"></a> | <a href="material/paired-dice.png"><img src="material/paired-dice.png" width="224" alt="Biểu đồ phân tán Dice của ViT và EfficientViT trên từng ảnh có u"></a> |
-| **Độ trễ và tốc độ xử lý** | **Tài nguyên suy luận** |
-| <a href="material/latency.png"><img src="material/latency.png" width="440" alt="Phân bố độ trễ, độ trễ p95 và số ảnh xử lý mỗi giây"></a> | <a href="material/resources.png"><img src="material/resources.png" width="440" alt="Mức sử dụng RAM và CPU, lượt đo CPU không có dữ liệu VRAM"></a> |
-| **Số tham số và GFLOPs** | **So sánh mask trên cùng ảnh** |
-| <a href="material/complexity.png"><img src="material/complexity.png" width="320" alt="Số tham số và GFLOPs mỗi lần suy luận của hai mô hình"></a> | <a href="material/ViT-EViT-compare.png"><img src="material/ViT-EViT-compare.png" width="440" alt="Một ảnh X-quang cùng ground truth và dự đoán của hai mô hình"></a> |
+![Biểu đồ Dice trên từng ảnh có u cho ba cặp mô hình](material/paired-dice.png)
+
+![Độ trễ, độ trễ p95 và số ảnh mỗi giây của ba mô hình](material/latency.png)
+
+![Mức sử dụng RAM và CPU của ba mô hình](material/resources.png)
+
+![Số tham số và GFLOPs mỗi lượt suy luận của ba mô hình](material/complexity.png)
 
 ## Kiến trúc
 
@@ -81,7 +66,7 @@ Cả ba mô hình nhận ảnh X-quang RGB 224 × 224 đã chuẩn hóa theo Ima
 
 ### ViT-B/16 với linear decoder
 
-Encoder tạo lưới patch token 14 × 14. Một lớp tuyến tính dùng chung với 769 tham số tạo logit foreground cho từng token, sau đó nội suy bilinear lên kích thước ảnh. [Mã ViT Linear](src/xla/models/vit_linear.py)
+Encoder tạo lưới patch token 14 × 14. Một lớp tuyến tính dùng chung với 769 tham số tạo logit foreground cho từng token, sau đó nội suy bilinear lên kích thước ảnh. Mã nguồn nằm ở `src/xla/models/vit_linear.py`.
 
 ### ViT-B/16 với kết nối tắt tích chập
 
@@ -106,7 +91,7 @@ flowchart LR
 | Ghép đặc trưng | Nội suy bilinear rồi nối kênh ở ba mức. Đầu ra lần lượt là 28×28×96, 56×56×64 và 112×112×32. Mỗi khối ghép dùng conv 3×3, GroupNorm và GELU. |
 | Đầu mask | Tích chập 1×1 tạo logit 112×112×1 rồi nội suy bilinear về kích thước ảnh. |
 
-[Mã ViT](src/xla/models/vit_detail.py)
+Mã nguồn nằm ở `src/xla/models/vit_detail.py`.
 
 ### EfficientViT-Seg-B1
 
@@ -129,7 +114,7 @@ flowchart LR
 | Cộng đặc trưng | Chiếu cả ba đầu ra về 64 kênh bằng conv 1×1, nội suy theo hệ số 1×, 2×, 4× rồi cộng ở kích thước 28×28. |
 | Đầu mask | Ba khối MBConv có nối tắt và conv 1×1 tạo logit 28×28×1, sau đó nội suy bilinear về kích thước ảnh. |
 
-[Adapter của demo](demo/backend/models.py) · [Mã đầu segmentation tại commit đã ghim](https://github.com/mit-han-lab/efficientvit/blob/de7d7733cc0329f391b33f1f459271562ec27bd5/efficientvit/models/efficientvit/seg.py)
+Adapter của demo nằm ở `demo/backend/models.py`. Revision EfficientViT được ghi trong `docs/sources.md`.
 
 ### Cây thư mục
 
@@ -157,14 +142,14 @@ Cần Python 3.10 trở lên. Từ thư mục project, chạy:
 powershell -ExecutionPolicy Bypass -File .\start-web.ps1
 ```
 
-Mở [BoneScope trên máy](http://127.0.0.1:8765) khi terminal báo server sẵn sàng. Chọn **So sánh** để xem mask của ba model trên cùng ảnh hoặc chạy cả tập test đã lọc. Nhấn **Ctrl+C** để dừng server. Thêm `-Port 8766` nếu cổng mặc định đang bận.
+Mở `http://127.0.0.1:8765` khi terminal báo server sẵn sàng. Chọn **So sánh** để xem mask của ba model trên cùng ảnh hoặc chạy cả tập test đã lọc. Nhấn **Ctrl+C** để dừng server. Thêm `-Port 8766` nếu cổng mặc định đang bận.
 
-Launcher tải archive BTXRD, danh sách ảnh test và hai checkpoint public, tổng khoảng 410 MB. Script kiểm tra SHA-256 và dùng lại file ở các lần sau. Lần đầu tải ViT Linear (327 MiB) cần Kaggle CLI và tài khoản có quyền xem notebook riêng tư. Nếu đã có checkpoint, đặt file ở đường dẫn trong bảng hoặc dùng `XLA_VIT_LINEAR_CHECKPOINT` để chỉ tới file. [Kaggle Output của ViT Linear](https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-linear-vs-baselines/output)
+Launcher tải archive BTXRD, danh sách ảnh test và hai checkpoint public, tổng khoảng 410 MB. Script kiểm tra SHA-256 và dùng lại file ở các lần sau. Lần đầu tải ViT Linear (327 MiB) cần Kaggle CLI và tài khoản có quyền xem notebook riêng tư. Nếu đã có checkpoint, đặt file ở đường dẫn trong bảng hoặc dùng `XLA_VIT_LINEAR_CHECKPOINT` để chỉ tới file.
 
 | Gói public trên Kaggle | Nội dung |
 | --- | --- |
-| [Dữ liệu BTXRD và các tập](https://www.kaggle.com/datasets/vtan2405/bonescope-btxrd-splits) | Archive ảnh và annotation, manifest train/validation/test, danh sách 1.302 ảnh train có u dùng cho cả ba model |
-| [Checkpoint ViT-Detail và EfficientViT](https://www.kaggle.com/datasets/vtan2405/bonescope-btxrd-checkpoints) | Hai file trọng số PyTorch public |
+| `vtan2405/bonescope-btxrd-splits` | Archive ảnh và annotation, manifest train/validation/test, danh sách 1.302 ảnh train có u dùng cho cả ba model |
+| `vtan2405/bonescope-btxrd-checkpoints` | Trọng số ViT-Detail và EfficientViT |
 
 | Mô hình trong demo | Checkpoint mặc định |
 | --- | --- |
@@ -178,7 +163,7 @@ Archive lưu ở `data/raw/` và danh sách ảnh test lưu ở `data/splits/`. 
 
 ### Dữ liệu
 
-Phiên bản 2 trên Kaggle lưu nguyên archive `btxrd_final.zip` dưới tên `btxrd_final.bin` để giữ checksum. Launcher lưu lại với đuôi `.zip` trên máy. Archive lấy từ revision `cf8b0569b18e43e7cecab412a06e60aeaf258b32` trên Hugging Face. Manifest loại ảnh trùng byte có nhãn xung đột và ảnh train trùng với tập giữ lại. Dữ liệu BTXRD gốc do Yao và cộng sự phát hành theo CC BY 4.0. [Dữ liệu gốc](https://api.figshare.com/v2/articles/27865398) · [Kiểm tra và tái tạo split](docs/btxrd_data.md)
+Phiên bản 2 trên Kaggle lưu nguyên archive `btxrd_final.zip` dưới tên `btxrd_final.bin` để giữ checksum. Launcher lưu lại với đuôi `.zip` trên máy. Archive lấy từ revision `cf8b0569b18e43e7cecab412a06e60aeaf258b32` trên Hugging Face. Manifest loại ảnh trùng byte có nhãn xung đột và ảnh train trùng với tập giữ lại. Yao và cộng sự phát hành BTXRD theo CC BY 4.0. Nguồn dữ liệu và quy trình tái tạo split nằm trong `docs/btxrd_data.md`.
 
 | Tập sau lọc | Bình thường | Có u | Tổng |
 | --- | ---: | ---: | ---: |
@@ -190,13 +175,13 @@ Phiên bản 2 trên Kaggle lưu nguyên archive `btxrd_final.zip` dưới tên 
 
 Cả ba model train trên cùng **1.302 ảnh có u**. Checkpoint được chọn trên 562 ảnh validation rồi chấm trên cùng **561 ảnh test** với ngưỡng 0,5 và TTA lật ngang.
 
-| Mô hình | Dice pixel gộp | IoU pixel gộp | Dice TB ảnh có u | Ảnh thường tô nhầm dưới 25 pixel | Tham số (triệu) | Kaggle |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| ViT-Detail | 70,51% | 54,45% | 52,80% | 59,07% | 86,21 | [Output](https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-detail-vs-efficientvit/output) |
-| ViT Linear | 71,29% | 55,39% | 49,58% | 63,35% | 85,80 | [Output](https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-linear-vs-baselines/output) |
-| EfficientViT-Seg-B1 | **74,04%** | **58,78%** | **57,09%** | **69,04%** | **4,78** | [Output](https://www.kaggle.com/code/qunthy/efficientvit-seg/output) |
+| Mô hình | Dice pixel gộp | IoU pixel gộp | Dice TB ảnh có u | Ảnh thường tô nhầm dưới 25 pixel | Tham số (triệu) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ViT-Detail | 70,51% | 54,45% | 52,80% | 59,07% | 86,21 |
+| ViT Linear | 71,29% | 55,39% | 49,58% | 63,35% | 85,80 |
+| EfficientViT-Seg-B1 | **74,04%** | **58,78%** | **57,09%** | **69,04%** | **4,78** |
 
-ViT Linear hơn ViT-Detail **0,78 điểm phần trăm** Dice gộp pixel. ViT-Detail hơn ViT Linear **3,21 điểm** Dice trung bình khi mỗi ảnh có u được tính ngang nhau. EfficientViT dẫn đầu cả bốn chỉ số phân vùng trong bảng. [Cấu hình và các lượt chạy Segmenter trước đây](docs/experiments.md)
+ViT Linear hơn ViT-Detail **0,78 điểm phần trăm** Dice gộp pixel. ViT-Detail hơn ViT Linear **3,21 điểm** Dice trung bình khi mỗi ảnh có u được tính ngang nhau. EfficientViT dẫn đầu cả bốn chỉ số phân vùng trong bảng.
 
 Lượt chạy ViT Mask Transformer trước đây đạt 62,38% Dice và 45,33% IoU gộp pixel trên validation ở ngưỡng 0,7.
 
@@ -210,9 +195,9 @@ Trước khi chạy theo lô, backend kiểm tra ảnh đọc được, đúng k
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [Dữ liệu BTXRD](docs/btxrd_data.md) | Revision, lọc ảnh trùng và tái tạo split |
-| [Thí nghiệm](docs/experiments.md) | Cấu hình train, notebook Kaggle và kết quả |
-| [Nguồn và giấy phép](docs/sources.md) | Bài báo, mô hình và giấy phép đi kèm |
+| `docs/btxrd_data.md` | Revision, lọc ảnh trùng và tái tạo split |
+| `docs/experiments.md` | Cấu hình train, Kaggle Output và các lượt chạy trước đây |
+| `docs/sources.md` | Bài báo, mô hình và giấy phép đi kèm |
 
 ### Phát triển
 
