@@ -18,7 +18,7 @@ from torch import nn
 
 from demo.backend.dataset import EXPECTED_ARCHIVE_SHA256
 from demo.backend.dataset import TestDataset as BTXRDTestDataset
-from demo.backend.models import ModelRegistry
+from demo.backend.models import COMPARISON_MODELS, ModelRegistry
 from demo.backend.server import DemoHandler
 
 
@@ -207,8 +207,11 @@ def test_http_samples_and_compare(sample_dataset, tmp_path):
             assert Image.open(io.BytesIO(response.read())).getpixel((4, 4)) == 255
         with urlopen(f"{url}/api/compare?index=0") as response:
             result = json.load(response)
-        assert not result["models"]["vit"]["ready"]
-        assert not result["models"]["efficientvit"]["ready"]
+        assert list(result["models"]) == list(COMPARISON_MODELS)
+        assert all(not model["ready"] for model in result["models"].values())
+        with urlopen(f"{url}/api/compare?index=0&models=vit,efficientvit") as response:
+            legacy = json.load(response)
+        assert list(legacy["models"]) == ["vit", "efficientvit"]
     finally:
         server.shutdown()
         server.server_close()

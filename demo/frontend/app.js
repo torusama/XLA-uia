@@ -1,11 +1,7 @@
-import {initHistory, refreshHistory} from './history.js?v=20261128-history-layout';
+import {initHistory, refreshHistory} from './history.js?v=20261202-three-models';
+import {MODELS, MODEL_IDS} from './models.js';
 
 const $ = (selector) => document.querySelector(selector);
-const MODEL_INFO = {
-  vit: {name: 'ViT', title: 'Vision Transformer', description: 'Xem dự đoán của ViT đối chiếu với ground truth trên cùng một ảnh.'},
-  efficientvit: {name: 'EfficientViT', title: 'EfficientViT', description: 'Xem dự đoán của EfficientViT đối chiếu với ground truth trên cùng một ảnh.'},
-  statistics: {name: 'SO SÁNH', title: 'So sánh mô hình', description: 'Hai mô hình phân vùng cùng một ảnh và được đo theo cùng cách.'},
-};
 const METRICS = [
   {key: 'dice', label: 'Dice', desc: 'Độ trùng khớp với ground truth · càng cao càng tốt', suffix: ''},
   {key: 'iou', label: 'IoU', desc: 'Tỷ lệ giao trên hợp · càng cao càng tốt', suffix: ''},
@@ -13,7 +9,7 @@ const METRICS = [
   {key: 'params_m', label: 'Tham số', desc: 'Kích thước mô hình · triệu tham số', suffix: ' M'},
   {key: 'gflops', label: 'GFLOPs', desc: 'Ước tính một lượt forward · 1 ảnh 224 × 224 · càng thấp càng tốt', suffix: ''},
 ];
-const state = {tab: 'vit', samples: [], tumorSamples: [], tumorOnly: false, sample: null,
+const state = {tab: MODEL_IDS[0], samples: [], tumorSamples: [], tumorOnly: false, sample: null,
   models: {}, results: {}, api: false, generation: 0, waiting: false,
   batchActive: false, followingBatch: false, batchPreview: null, batchSignature: ''};
 const frameKeys = new WeakMap();
@@ -46,9 +42,9 @@ function setTab(tab) {
     button.classList.toggle('active', selected);
     if (selected) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   });
-  const info = MODEL_INFO[tab];
+  const info = MODELS[tab] || {name: 'So sánh', title: 'So sánh mô hình', description: 'Đối chiếu mask và chỉ số của ba mô hình trên cùng ảnh.'};
   $('#breadcrumb').textContent = info.name.toUpperCase();
-  $('#page-title').replaceChildren(document.createTextNode(info.title), element('span', 'title-period', '.'));
+  $('#page-title').replaceChildren(document.createTextNode(info.title || info.name), element('span', 'title-period', '.'));
   $('#page-description').textContent = info.description;
   $('#model-view').hidden = tab === 'statistics';
   $('#stats-view').hidden = tab !== 'statistics';
@@ -154,13 +150,13 @@ function render() {
     $('#model-iou').textContent = format(result?.iou, METRICS[1]);
     $('#model-time').textContent = format(result?.latency_ms, METRICS[2]);
   } else {
-    for (const id of ['vit', 'efficientvit']) {
+    for (const id of MODEL_IDS) {
       paintModel(id, state.results[id], state.waiting);
       $(`#compare-${id}-caption`).textContent = state.results[id]?.ready ? state.sample?.name || '' : '';
-      $(`#compare-${id}-status`).textContent = state.results[id]?.ready ? 'Xong' : state.waiting ? 'Đang chạy' : '';
+      $(`#compare-${id}-status`).textContent = state.results[id]?.ready ? 'Xong' : state.waiting && state.models[id]?.ready ? 'Đang chạy' : '';
     }
-    const readyCount = ['vit', 'efficientvit'].filter((id) => state.results[id]?.ready).length;
-    $('#comparison-status').textContent = state.waiting ? 'Đang phân tích' : readyCount === 2 ? 'Đã có hai kết quả' : readyCount === 1 ? 'Đã có một kết quả' : 'Chưa có kết quả';
+    const readyCount = MODEL_IDS.filter((id) => state.results[id]?.ready).length;
+    $('#comparison-status').textContent = state.waiting ? 'Đang phân tích' : readyCount ? `Đã có ${readyCount}/${MODEL_IDS.length} kết quả` : 'Chưa có kết quả';
     renderCharts();
   }
 }
@@ -169,14 +165,14 @@ function renderCharts() {
   const table = $('#metrics-table');
   charts.replaceChildren(); table.replaceChildren();
   METRICS.forEach((metric) => {
-    const values = ['vit', 'efficientvit'].map((id) => state.results[id]?.[metric.key]);
+    const values = MODEL_IDS.map((id) => state.results[id]?.[metric.key]);
     const numeric = values.filter((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0);
     const max = metric.key === 'dice' || metric.key === 'iou' ? 1 : Math.max(...numeric, 0);
     const chart = element('article', 'chart-card');
     chart.append(element('h3', '', metric.label));
-    ['vit', 'efficientvit'].forEach((id, index) => {
+    MODEL_IDS.forEach((id, index) => {
       const row = element('div', 'chart-row');
-      const label = element('span', 'chart-label', MODEL_INFO[id].name);
+      const label = element('span', 'chart-label', MODELS[id].name);
       const track = element('div', 'chart-track');
       const bar = element('div', `chart-bar ${id}`);
       bar.style.width = max > 0 && typeof values[index] === 'number' && Number.isFinite(values[index]) ? `${Math.min(100, Math.max(0, values[index] / max * 100))}%` : '0%';
@@ -186,7 +182,7 @@ function renderCharts() {
     });
     charts.append(chart);
     const row = element('tr');
-    row.append(element('td', '', metric.label), element('td', '', format(values[0], metric)), element('td', '', format(values[1], metric)), element('td', '', metric.desc));
+    row.append(element('td', '', metric.label), ...values.map((value) => element('td', '', format(value, metric))), element('td', '', metric.desc));
     table.append(row);
   });
 }
@@ -198,7 +194,7 @@ function renderBatchPreview() {
   if (!preview?.sample) return;
   displaySample(sampleUrls(preview.sample), true);
   state.results = Object.fromEntries(Object.entries(preview.models || {}).map(([id, entry]) => [id, entry.result]));
-  for (const id of ['vit', 'efficientvit']) {
+  for (const id of MODEL_IDS) {
     const entry = preview.models?.[id];
     const waiting = state.batchActive && preview.processing_model === id;
     paintModel(id, entry?.result, waiting, entry ? sampleUrls(entry.sample).image_url : undefined);
@@ -206,7 +202,7 @@ function renderBatchPreview() {
     $(`#compare-${id}-caption`).textContent = entry ? `${entry.sample.name}${current ? '' : ' · trước đó'}` : 'Chờ kết quả';
     $(`#compare-${id}-status`).textContent = waiting ? 'Đang chạy' : current && entry?.result.ready ? 'Xong' : '';
   }
-  $('#comparison-status').textContent = state.batchActive ? `Đang chạy ${MODEL_INFO[preview.processing_model]?.name || 'hàng loạt'}` : preview.state === 'complete' ? 'Hoàn tất' : preview.state === 'error' ? 'Gặp lỗi' : 'Đã dừng';
+  $('#comparison-status').textContent = state.batchActive ? `Đang chạy ${MODELS[preview.processing_model]?.name || 'hàng loạt'}` : preview.state === 'complete' ? 'Hoàn tất' : preview.state === 'error' ? 'Gặp lỗi' : 'Đã dừng';
   $('#comparison-metric-note').textContent = 'Kết quả mới nhất của từng model; tên ảnh ở dưới mỗi khung.';
   renderCharts();
   if (state.tab !== 'statistics') {
@@ -254,7 +250,7 @@ function runCurrent() {
   clearInferenceTimer();
   state.results = {};
   const tab = state.tab;
-  const ids = tab === 'statistics' ? ['vit', 'efficientvit'] : [tab];
+  const ids = tab === 'statistics' ? MODEL_IDS : [tab];
   state.waiting = Boolean(state.sample && state.api && ids.some((id) => state.models[id]?.ready));
   render();
   if (!state.waiting) return;
@@ -289,7 +285,7 @@ async function flushInference() {
   }
 }
 async function init() {
-  setTab('vit');
+  setTab(state.tab);
   await batchReady;
   try {
     const [models, samples] = await Promise.all([getJson('/api/models'), getJson('/api/samples')]);

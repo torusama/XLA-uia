@@ -1,10 +1,12 @@
-"""Run both models over the web dataset in a persistent background job."""
+"""Run all configured comparison models over the web dataset in a background job."""
 import json
 import sqlite3
 import threading
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
+
+from .models import COMPARISON_MODELS
 
 
 class BatchRunner:
@@ -23,6 +25,12 @@ class BatchRunner:
             connection.execute("UPDATE batch_jobs SET state='interrupted', "
                                "error='Backend restarted before completion' "
                                "WHERE state IN ('running','stopping')")
+
+    def model_order(self):
+        statuses = self.registry.statuses()
+        if all(name in statuses for name in COMPARISON_MODELS):
+            return COMPARISON_MODELS
+        return tuple(statuses.keys())
 
     def jobs(self):
         with self.history.connect() as connection:
@@ -59,8 +67,10 @@ class BatchRunner:
                 raise ValueError("A comparison job is already running")
             if not self.indices:
                 raise ValueError("No test images are available for comparison")
-            if not all(self.registry.statuses()[name]["ready"] for name in ("vit", "efficientvit")):
-                raise ValueError("Both models must be ready")
+            statuses = self.registry.statuses()
+            order = self.model_order()
+            if not order or not all(statuses[name]["ready"] for name in order):
+                raise ValueError("All comparison models must be ready")
             job_id = uuid.uuid4().hex
             now = datetime.now(timezone.utc).isoformat()
             with self.history.connect() as connection:
@@ -72,8 +82,9 @@ class BatchRunner:
             self.current_id = job_id
             with self.preview_lock:
                 self._preview = {"job_id": job_id, "revision": 0, "state": "running",
+                                 "model_order": list(order),
                                  "sample": None, "processing_model": None, "models": {}}
-            self.thread = threading.Thread(target=self._run, args=(job_id,), daemon=True)
+            self.thread = threading.Thread(target=self._run, args=(job_id, order), daemon=True)
             self.thread.start()
             return job_id
 
@@ -93,7 +104,7 @@ class BatchRunner:
             connection.execute("UPDATE batch_jobs SET state=?,updated_at=?,current_name=?,error=? WHERE id=?",
                                (state, datetime.now(timezone.utc).isoformat(), current, error, job_id))
 
-    def _run(self, job_id):
+    def _run(self, job_id, model_order):
         try:
             state = "complete"
             for index in self.indices:
@@ -102,10 +113,10 @@ class BatchRunner:
                     break
                 sample = self.dataset.describe(index)
                 self._update(job_id, "running", sample["name"])
-                self._publish_preview(sample=sample, processing_model="vit")
+                self._publish_preview(sample=sample, processing_model=model_order[0])
                 _, image, mask = self.dataset.read(index)
                 results = {}
-                for name in ("vit", "efficientvit"):
+                for name in model_order:
                     self._publish_preview(processing_model=name)
                     results[name] = self.registry.infer(name, image, mask)
                     self._publish_result(name, sample, results[name])

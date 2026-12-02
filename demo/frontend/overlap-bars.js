@@ -48,11 +48,14 @@ export function drawOverlapBars(wrap, rows, allRows, metric, models, format, con
   const height = expanded ? Math.max(260, Math.min(320, Math.round(innerHeight * 0.35))) : 260;
   const left = 54, right = width - 20, top = 18, bottom = height - 62;
   const slot = (right - left) / groups.size;
-  const barWidth = Math.min(12, slot * 0.34);
+  const series = Object.entries(models);
+  const gap = 2;
+  const barWidth = Math.min(12, (slot * 0.88 - gap * (series.length - 1)) / series.length);
+  const groupWidth = barWidth * series.length + gap * (series.length - 1);
   const y = (value) => bottom - value * (bottom - top);
   const svg = svgNode('svg', {viewBox: `0 0 ${width} ${height}`, role: 'group',
     'data-plot-top': top, 'data-plot-bottom': bottom,
-    'aria-label': `${metric.title}: cột ViT và EfficientViT cạnh nhau theo từng lượt`});
+    'aria-label': `${metric.title} theo mô hình và lượt chạy`});
   svg.style.width = `${width}px`;
   svg.style.height = `${height}px`;
   for (let tick = 0; tick <= 4; tick++) {
@@ -64,9 +67,9 @@ export function drawOverlapBars(wrap, rows, allRows, metric, models, format, con
   let index = 0;
   for (const [groupId, values] of groups) {
     const center = left + (index + 0.5) * slot;
-    Object.entries(models).forEach(([id, model], modelIndex) => {
+    series.forEach(([id, model], modelIndex) => {
       const row = values.find((value) => value.model === id);
-      const x = center + (modelIndex === 0 ? -barWidth - 1 : 1);
+      const x = center - groupWidth / 2 + modelIndex * (barWidth + gap);
       if (!row) {
         svg.append(svgNode('text', {x: x + barWidth / 2, y: bottom - 3,
           'text-anchor': 'middle', class: 'plot-axis'}, '—'));

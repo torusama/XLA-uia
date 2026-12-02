@@ -1,23 +1,26 @@
 # Thí nghiệm segmentation trên BTXRD
 
-## So sánh ViT-B/16 có skip tích chập với EfficientViT-Seg-B1
+## So sánh ViT-Detail, ViT Linear và EfficientViT-Seg-B1
 
-Hai job dùng cùng membership đã kiểm tra theo checksum danh sách ảnh, gồm 1.302 ảnh có u để train, 562 ảnh validation và 561 ảnh test. Cả hai train 50 epoch, batch 8, seed 42, dùng chuẩn hóa ImageNet, lật ngang và xoay đồng bộ ảnh/mask, BCE trọng số foreground 10 cộng soft Dice. EfficientViT dùng backbone ImageNet-1K từ timm. ViT dùng torchvision ImageNet-1K, decoder kết hợp token 14×14 với feature tích chập 28×28, 56×56 và 112×112. ViT dùng AdamW lr 2e-5 cho backbone và 2e-4 cho decoder.
+Ba job dùng cùng danh sách ảnh đã kiểm tra checksum, gồm 1.302 ảnh có u để train, 562 ảnh validation và 561 ảnh test. Cả ba train 50 epoch, batch 8, seed 42, dùng chuẩn hóa ImageNet, lật ngang và xoay đồng bộ ảnh/mask, BCE trọng số foreground 10 cộng soft Dice. Hai cấu hình ViT dùng cùng backbone ViT-B/16 từ torchvision với trọng số ImageNet-1K, AdamW lr 2e-5 cho backbone và 2e-4 cho decoder. ViT-Detail ghép token 14×14 với đặc trưng tích chập 28×28, 56×56 và 112×112. ViT Linear dùng một lớp tuyến tính 769 tham số trên patch token và nội suy bilinear. EfficientViT dùng backbone B1 pretrained ImageNet-1K từ timm và AdamW lr 2e-4 cho toàn bộ model.
 
-Chọn checkpoint bằng Dice pixel foreground gộp trên validation ở ngưỡng 0,5. Khi chấm test, trung bình xác suất ảnh gốc và ảnh lật ngang đã lật đầu ra về đúng chiều, sau đó áp ngưỡng 0,5. Job ViT hoàn tất 50 epoch. Checkpoint epoch 32 có Dice validation cao nhất là 0,666856.
+Chọn checkpoint bằng Dice pixel foreground gộp trên validation ở ngưỡng 0,5. Khi chấm test, trung bình xác suất ảnh gốc và ảnh lật ngang đã lật đầu ra về đúng chiều, sau đó áp ngưỡng 0,5. ViT-Detail chọn epoch 32 với Dice validation 0,666856. ViT Linear chọn epoch 30 với Dice validation 0,654349.
 
 | Mô hình | Dice pixel gộp | IoU pixel gộp | Dice trung bình trên ảnh có u | Ảnh thường dự đoán dưới 25 pixel foreground |
 | --- | ---: | ---: | ---: | ---: |
 | EfficientViT-Seg-B1 | 0,740377 | 0,587777 | 0,570889 | 69,04% |
-| ViT-B/16 có skip tích chập | 0,705079 | 0,544495 | 0,527955 | 59,07% |
+| ViT Linear | 0,712912 | 0,553895 | 0,495843 | 63,35% |
+| ViT-Detail | 0,705079 | 0,544495 | 0,527955 | 59,07% |
 
-Báo cáo tải về tại `outputs/kaggle_checks/vit-detail/`. Kaggle Output có `comparison.json`, `vit_detail_test_metrics.json`, `history.json` và `best_vit_detail.pt`. [EfficientViT trên Kaggle](https://www.kaggle.com/code/qunthy/efficientvit-seg) · [ViT trên Kaggle](https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-detail-vs-efficientvit) · [Notebook ViT](../notebooks/kaggle_btxrd_vit_detail/vit_detail.ipynb)
+Output của ViT Linear gồm `comparison.json`, `vit_linear_test_metrics.json`, `history.json` và `best_vit_linear.pt`. File `comparison.json` ghép kết quả LinearViT với hai baseline đã chạy. [ViT Linear trên Kaggle](https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-linear-vs-baselines/output) · [Notebook ViT Linear](../notebooks/kaggle_btxrd_vit_linear/vit_linear.ipynb) · [ViT-Detail trên Kaggle](https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-detail-vs-efficientvit/output) · [Notebook ViT-Detail](../notebooks/kaggle_btxrd_vit_detail/vit_detail.ipynb) · [EfficientViT trên Kaggle](https://www.kaggle.com/code/qunthy/efficientvit-seg/output)
 
-Web dùng checkpoint ViT epoch 32 với chuẩn hóa ImageNet, ngưỡng 0,5 và một lượt forward mỗi ảnh. Điểm Kaggle trong bảng dùng thêm lượt lật ngang.
+Web dùng chuẩn hóa ImageNet, ngưỡng 0,5 và một lượt forward mỗi ảnh. Điểm Kaggle trong bảng dùng thêm lượt lật ngang.
 
 ```powershell
 python scripts/build_vit_detail_notebook.py
 kaggle kernels push -p notebooks/kaggle_btxrd_vit_detail --accelerator NvidiaTeslaT4
+python scripts/build_vit_linear_notebook.py
+kaggle kernels push -p notebooks/kaggle_btxrd_vit_linear --accelerator NvidiaTeslaT4
 ```
 
 ## ViT baseline cục bộ

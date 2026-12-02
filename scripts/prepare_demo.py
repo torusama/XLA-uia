@@ -1,6 +1,7 @@
 """Download the pinned public BoneScope assets and verify each file."""
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,6 +13,8 @@ DATASET = "vtan2405/bonescope-btxrd-splits"
 CHECKPOINTS = "vtan2405/bonescope-btxrd-checkpoints"
 DATASET_VERSION = 2
 CHECKPOINTS_VERSION = 1
+LINEAR_KERNEL = "vtan2405/xla-btxrd-vit-linear-vs-baselines"
+LINEAR_SHA256 = "086c2a0aae01b6305fd71dcdba13fee1a2c38da505f678d911ee81800d561dd7"
 
 
 def ensure_file(dataset, version, remote_name, destination, expected_sha256, digest):
@@ -32,12 +35,31 @@ def ensure_file(dataset, version, remote_name, destination, expected_sha256, dig
         temp_file.replace(destination)
 
 
+def prepare_linear_checkpoint(destination, digest):
+    if destination.is_file() and digest(destination) == LINEAR_SHA256:
+        return
+    kaggle = shutil.which("kaggle")
+    if not kaggle:
+        raise OSError("Kaggle CLI with access to the private notebook is required for the first download")
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Downloading {destination.name} from Kaggle...", flush=True)
+    with TemporaryDirectory(dir=destination.parent) as staging:
+        subprocess.run([kaggle, "kernels", "output", LINEAR_KERNEL, "-p", staging,
+                        "--file-pattern", r"^best_vit_linear\.pt$", "-q"], check=True, timeout=600)
+        checkpoint = Path(staging) / destination.name
+        if digest(checkpoint) != LINEAR_SHA256:
+            raise ValueError(f"SHA-256 mismatch for {destination.name}")
+        checkpoint.replace(destination)
+
+
 def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from demo.backend.dataset import ARCHIVE, EXPECTED_ARCHIVE_SHA256, MANIFEST
     from demo.backend.models import (
         DEFAULT_EFFICIENTVIT_CHECKPOINT,
         DEFAULT_VIT_CHECKPOINT,
+        DEFAULT_VIT_LINEAR_CHECKPOINT,
         checkpoint_digest,
     )
 
@@ -47,7 +69,7 @@ def main():
         (DATASET, DATASET_VERSION, MANIFEST.name, MANIFEST,
          "ec5fdbbd8460eb0d63043eba38eba39f3e2c859768f02bcd7890b559d00a0fd2"),
     ]
-    if not os.environ.get("XLA_VIT_CHECKPOINT"):
+    if not (os.environ.get("XLA_VIT_CHECKPOINT") or os.environ.get("XLA_VIT_DETAIL_CHECKPOINT")):
         assets.append((CHECKPOINTS, CHECKPOINTS_VERSION, DEFAULT_VIT_CHECKPOINT.name, DEFAULT_VIT_CHECKPOINT,
                        "234c2f0a9be7f5b70462fcd91830f58ff696cedcc5166d5ec29ff28693309271"))
     if not os.environ.get("XLA_EFFICIENTVIT_CHECKPOINT"):
@@ -59,6 +81,14 @@ def main():
             ensure_file(dataset, version, filename, path, checksum, checkpoint_digest)
         except (OSError, ValueError) as error:
             raise SystemExit(f"Could not prepare {path.name}: {error}") from error
+    if not os.environ.get("XLA_VIT_LINEAR_CHECKPOINT"):
+        try:
+            prepare_linear_checkpoint(DEFAULT_VIT_LINEAR_CHECKPOINT, checkpoint_digest)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            if DEFAULT_VIT_LINEAR_CHECKPOINT.is_file():
+                raise SystemExit(f"Could not verify {DEFAULT_VIT_LINEAR_CHECKPOINT.name}: {error}") from error
+            print(f"ViT Linear unavailable: {error}. Set XLA_VIT_LINEAR_CHECKPOINT to a local checkpoint.",
+                  file=sys.stderr, flush=True)
     print("BTXRD demo assets verified.", flush=True)
 
 

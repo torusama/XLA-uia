@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261128-sample-browse">
+  <link rel="stylesheet" href="./style.css?v=20261202-three-models">
 </head>
 <body>
 <div class="app-shell">
@@ -16,16 +16,17 @@
     <div class="brand"><span class="brand-word">bone<span>scope</span></span><span class="brand-caption">X-RAY RESEARCH LAB</span></div>
     <div class="side-section">KHÔNG GIAN LÀM VIỆC</div>
     <nav class="navigation" aria-label="Chọn trang">
-      <button class="nav-item active" data-tab="vit" aria-current="page"><span>ViT</span><span class="nav-sub">Vision Transformer</span></button>
+      <button class="nav-item active" data-tab="vit_detail" aria-current="page"><span>ViT-Detail</span><span class="nav-sub">ViT-B/16 · CNN skip</span></button>
+      <button class="nav-item" data-tab="vit_linear"><span>ViT Linear</span><span class="nav-sub">ViT-B/16 · Linear decoder</span></button>
       <button class="nav-item" data-tab="efficientvit"><span>EfficientViT</span><span class="nav-sub">Efficient Vision Transformer</span></button>
-      <button class="nav-item" data-tab="statistics"><span>So sánh</span><span class="nav-sub">Hai mô hình · cùng một ảnh</span></button>
+      <button class="nav-item" data-tab="statistics"><span>So sánh</span><span class="nav-sub">Ba mô hình · cùng một ảnh</span></button>
     </nav>
     <div class="sidebar-bottom"><span class="eyebrow">SEMINAR PROJECT</span><p>Nhìn sâu hơn<br>vào ảnh X-quang.</p><span>BTXRD / TEST SET</span></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div class="breadcrumb">DỰ ÁN SEMINAR <span>/</span> <strong id="breadcrumb">VIT</strong></div><div class="top-meta"><span>BTXRD DATASET</span><span class="top-divider"></span><span>PHÂN VÙNG ẢNH</span></div></header>
+    <header class="topbar"><div class="breadcrumb">DỰ ÁN SEMINAR <span>/</span> <strong id="breadcrumb">VIT-DETAIL</strong></div><div class="top-meta"><span>BTXRD DATASET</span><span class="top-divider"></span><span>PHÂN VÙNG ẢNH</span></div></header>
     <section class="page">
-      <div class="page-heading"><div><div class="section-label"><span class="green-line"></span> KHÔNG GIAN PHÂN TÍCH</div><h1 id="page-title">Vision Transformer<span class="title-period">.</span></h1><p id="page-description" class="page-description">Khám phá vùng tổn thương trên ảnh X-quang.</p></div><div class="model-badge"><span>TẬP DỮ LIỆU</span><strong>BTXRD · Test</strong></div></div>
+      <div class="page-heading"><div><div class="section-label"><span class="green-line"></span> KHÔNG GIAN PHÂN TÍCH</div><h1 id="page-title">ViT-Detail<span class="title-period">.</span></h1><p id="page-description" class="page-description">ViT-B/16 với nhánh CNN đa tỉ lệ để bổ sung chi tiết cho mask.</p></div><div class="model-badge"><span>TẬP DỮ LIỆU</span><strong>BTXRD · Test</strong></div></div>
       <section id="sample-bar" class="sample-bar" aria-label="Chọn ảnh">
         <div class="sample-details"><span class="field-label">ẢNH X-QUANG ĐANG XEM</span><div class="sample-name"><strong id="sample-name">Đang tải dữ liệu...</strong><span id="sample-label"></span></div><p id="sample-position">Tập test BTXRD</p></div>
         <div class="sample-controls">
@@ -40,27 +41,42 @@
         <div class="scan-grid">
           <article class="scan-card"><div class="scan-head"><div><h2>Ảnh X-quang</h2></div><span class="panel-tag">BTXRD</span></div><div class="scan-stage"><img id="single-input-image" class="sample-image" alt="Ảnh X-quang của mẫu đang xem"><p class="stage-placeholder">Chưa có ảnh</p></div><p class="scan-caption">Ảnh gốc trong tập test.</p></article>
           <article class="scan-card"><div class="scan-head"><div><span class="panel-kicker">GROUND TRUTH</span><h2>Vùng gán nhãn</h2></div><span class="panel-tag">MASK THẬT</span></div><div class="scan-stage"><img class="truth-image" alt="Ground truth của mẫu đang xem"><p class="stage-placeholder">Chưa có mask</p></div><p class="scan-caption">Vùng trắng là tổn thương được gán nhãn.</p></article>
-          <article class="scan-card"><div class="scan-head"><div><h2 id="result-title">Kết quả ViT</h2></div><span class="result-tag" id="model-result-status">CHƯA SẴN SÀNG</span></div><div class="scan-stage"><div class="model-layer" id="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang"><img id="model-mask" class="mask-overlay" alt="Mask mô hình dự đoán"></div><div class="stage-message" id="model-message">Mô hình chưa được kết nối.</div></div><p id="single-output-caption" class="scan-caption">Vùng màu là mask dự đoán.</p></article>
+          <article class="scan-card"><div class="scan-head"><div><h2 id="result-title">Kết quả ViT-Detail</h2></div><span class="result-tag" id="model-result-status">CHƯA SẴN SÀNG</span></div><div class="scan-stage"><div class="model-layer" id="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang"><img id="model-mask" class="mask-overlay" alt="Mask mô hình dự đoán"></div><div class="stage-message" id="model-message">Mô hình chưa được kết nối.</div></div><p id="single-output-caption" class="scan-caption">Vùng màu là mask dự đoán.</p></article>
         </div>
         <section class="model-summary"><div><span class="field-label">TRẠNG THÁI MÔ HÌNH</span><p id="model-status">Đang kiểm tra...</p></div><div><span class="field-label">DICE · ẢNH NÀY</span><p id="model-dice">—</p></div><div><span class="field-label">IOU · ẢNH NÀY</span><p id="model-iou">—</p></div><div><span class="field-label">SUY LUẬN</span><p id="model-time">—</p></div></section>
       </section>
 
-      <section id="stats-view" aria-label="So sánh hai mô hình" hidden>
+      <section id="stats-view" aria-label="So sánh ba mô hình" hidden>
         <div class="compare-heading"><div><h2>So sánh trực quan</h2></div><span class="data-note" id="comparison-status">Chưa có kết quả</span></div>
         <div class="compare-grid">
           <article class="scan-card"><div class="scan-head"><h2>Ảnh đang xử lý</h2></div><div class="scan-stage"><img id="compare-input-image" class="sample-image" alt="Ảnh X-quang đang so sánh"><p class="stage-placeholder">Chưa có ảnh</p></div><p id="compare-input-caption" class="scan-caption"></p></article>
           <article class="scan-card"><div class="scan-head"><h2>Ground truth</h2></div><div class="scan-stage"><img class="truth-image" alt="Ground truth đang so sánh"><p class="stage-placeholder">Chưa có mask</p></div><p id="compare-truth-caption" class="scan-caption"></p></article>
-          <article class="scan-card"><div class="scan-head"><h2>ViT</h2><span class="result-tag" id="compare-vit-status"></span></div><div class="scan-stage"><div id="compare-vit-layer" class="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang của output ViT"><img id="compare-vit-mask" class="mask-overlay" alt="Mask ViT"></div><div class="stage-message" id="compare-vit-message">Chưa kết nối</div></div><p id="compare-vit-caption" class="scan-caption"></p></article>
+          <article class="scan-card"><div class="scan-head"><h2>ViT-Detail</h2><span class="result-tag" id="compare-vit_detail-status"></span></div><div class="scan-stage"><div id="compare-vit_detail-layer" class="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang của ViT-Detail"><img id="compare-vit_detail-mask" class="mask-overlay" alt="Mask ViT-Detail"></div><div class="stage-message" id="compare-vit_detail-message">Chưa kết nối</div></div><p id="compare-vit_detail-caption" class="scan-caption"></p></article>
+          <article class="scan-card"><div class="scan-head"><h2>ViT Linear</h2><span class="result-tag" id="compare-vit_linear-status"></span></div><div class="scan-stage"><div id="compare-vit_linear-layer" class="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang của ViT Linear"><img id="compare-vit_linear-mask" class="mask-overlay" alt="Mask ViT Linear"></div><div class="stage-message" id="compare-vit_linear-message">Chưa kết nối</div></div><p id="compare-vit_linear-caption" class="scan-caption"></p></article>
           <article class="scan-card"><div class="scan-head"><h2>EfficientViT</h2><span class="result-tag" id="compare-efficientvit-status"></span></div><div class="scan-stage"><div id="compare-efficientvit-layer" class="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang của output EfficientViT"><img id="compare-efficientvit-mask" class="mask-overlay" alt="Mask EfficientViT"></div><div class="stage-message" id="compare-efficientvit-message">Chưa kết nối</div></div><p id="compare-efficientvit-caption" class="scan-caption"></p></article>
         </div>
-        <div class="comparison-panel"><div class="comparison-heading"><h2>Chỉ số mới nhất</h2></div><div class="chart-grid" id="chart-grid"></div><div class="table-wrap"><table><thead><tr><th>CHỈ SỐ</th><th>ViT</th><th>EfficientViT</th><th>Ý NGHĨA</th></tr></thead><tbody id="metrics-table"></tbody></table></div><p id="comparison-metric-note" class="table-note">Dice/IoU trên ảnh đang xem. Hai mask rỗng được quy ước bằng 1.</p></div>
+        <div class="comparison-panel"><div class="comparison-heading"><h2>Chỉ số mới nhất</h2></div><div class="chart-grid" id="chart-grid"></div><div class="table-wrap"><table><thead><tr><th>CHỈ SỐ</th><th class="legend-vit_detail">ViT-Detail</th><th class="legend-vit_linear">ViT Linear</th><th class="legend-efficientvit">EfficientViT</th><th>Ý NGHĨA</th></tr></thead><tbody id="metrics-table"></tbody></table></div><p id="comparison-metric-note" class="table-note">Dice/IoU trên ảnh đang xem. Hai mask rỗng được quy ước bằng 1.</p></div>
+        <section class="comparison-panel" aria-labelledby="kaggle-results-title">
+          <div class="comparison-heading"><h2 id="kaggle-results-title">Kết quả trên Kaggle</h2></div>
+          <div class="table-wrap">
+            <table class="kaggle-results">
+              <thead><tr><th scope="col">Mô hình</th><th scope="col">Dice pixel gộp</th><th scope="col">IoU pixel gộp</th><th scope="col">Dice TB ảnh có u</th><th scope="col">Ảnh thường tô nhầm dưới 25 pixel</th></tr></thead>
+              <tbody>
+                <tr><td><a class="legend-vit_detail" href="https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-detail-vs-efficientvit/output">ViT-Detail</a></td><td>70,51%</td><td>54,45%</td><td>52,80%</td><td>59,07%</td></tr>
+                <tr><td><a class="legend-vit_linear" href="https://www.kaggle.com/code/vtan2405/xla-btxrd-vit-linear-vs-baselines/output">ViT Linear</a></td><td>71,29%</td><td>55,39%</td><td>49,58%</td><td>63,35%</td></tr>
+                <tr><td><a class="legend-efficientvit" href="https://www.kaggle.com/code/qunthy/efficientvit-seg/output">EfficientViT</a></td><td>74,04%</td><td>58,78%</td><td>57,09%</td><td>69,04%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Cùng 561 ảnh test BTXRD, ngưỡng 0,5 và TTA lật ngang. Suy luận trực tiếp trên web chạy một lượt mỗi ảnh.</p>
+        </section>
       <section id="history-view" aria-label="Thống kê qua các ảnh đã phân vùng">
         <div class="analytics-heading"><h2>Lịch sử chạy</h2><span class="live-label">Cập nhật tự động</span></div>
-        <div class="analytics-overview"><div class="analytics-overview-main"><span class="field-label">DỮ LIỆU SO SÁNH</span><strong id="history-count">Đang tải số đo</strong><span id="history-range">Các lượt chạy được lưu ở backend</span></div><div class="overview-stat"><strong id="history-pairs">0</strong><span>Cặp so sánh</span></div><div class="overview-stat"><strong id="history-images">0</strong><span>Ảnh khác nhau</span></div><div class="model-legend"><span class="legend-vit">ViT</span><span class="legend-efficientvit">EfficientViT</span></div></div>
+        <div class="analytics-overview"><div class="analytics-overview-main"><span class="field-label">DỮ LIỆU SO SÁNH</span><strong id="history-count">Đang tải số đo</strong><span id="history-range">Các lượt chạy được lưu ở backend</span></div><div class="overview-stat"><strong id="history-pairs">0</strong><span>Lượt so sánh</span></div><div class="overview-stat"><strong id="history-images">0</strong><span>Ảnh khác nhau</span></div><div class="model-legend"><span class="legend-vit_detail">ViT-Detail</span><span class="legend-vit_linear">ViT Linear</span><span class="legend-efficientvit">EfficientViT</span></div></div>
         <div class="history-toolbar">
           <label>Phiên chạy<select id="history-session"><option value="all">Tất cả phiên</option><option value="current">Phiên hiện tại</option></select></label>
           <label>Khoảng thời gian<select id="history-hours"><option value="0">Tất cả</option><option value="1">1 giờ gần đây</option><option value="24">24 giờ gần đây</option></select></label>
-          <label>Số lượt gần nhất<select id="history-limit"><option value="200">200</option><option value="500">500</option><option value="1000">1000</option><option value="2000">2.000 · đủ toàn bộ tập</option></select></label>
+          <label>Số đo gần nhất<select id="history-limit"><option value="200">200</option><option value="500">500</option><option value="1000">1000</option><option value="2000">2.000 · đủ một lượt toàn tập</option></select></label>
           <label>Lượt chạy hàng loạt<select id="history-batch"><option value="">Tất cả lượt so sánh</option></select></label>
           <label>Trục biểu đồ<select id="history-axis"><option value="runs">Theo lượt chạy</option><option value="time">Theo thời gian</option></select></label>
           <label>Ảnh cho Dice / IoU<select id="history-mask"><option value="foreground" selected>Ảnh có vùng u</option><option value="all">Tất cả ảnh · gồm GT rỗng</option><option value="empty">Chỉ GT rỗng · điểm 0 hoặc 1</option></select></label>
@@ -110,7 +126,7 @@
             <summary>Xem bảng chỉ số</summary>
             <div class="table-wrap">
               <table>
-                <thead><tr><th scope="col">Chỉ số</th><th scope="col">ViT</th><th scope="col">EfficientViT</th></tr></thead>
+                <thead><tr id="batch-report-columns"></tr></thead>
                 <tbody id="batch-report-metrics"></tbody>
               </table>
             </div>
@@ -119,7 +135,7 @@
         <div class="analytics-caption"><span>Dice/IoU: mặc định chỉ ảnh có u.</span><span id="history-updated" class="data-note"></span></div>
         <div id="history-connection" class="notice" role="status" hidden></div>
         <div id="history-charts" class="timeline-grid"></div>
-        <div class="comparison-panel"><div class="comparison-heading"><h2>Tổng hợp các lượt đã lưu</h2></div><div class="table-wrap"><table class="history-table"><thead><tr><th>MODEL / CẤU HÌNH</th><th>LƯỢT</th><th>ẢNH KHÁC NHAU</th><th>TB ms</th><th>TRUNG VỊ ms</th><th>P95 ms</th><th>ẢNH/s</th><th>TB DICE</th><th>TB IOU</th><th>DICE PIXEL</th><th>IOU PIXEL</th><th>TB RAM MiB</th><th>TB RAM TĂNG MiB</th><th>TB LÕI CPU</th><th>TB VRAM TĂNG MiB</th><th>THAM SỐ M</th><th>GFLOPs</th></tr></thead><tbody id="history-summary"></tbody></table></div><p class="table-note">RAM là RSS của tiến trình server chứa cả hai model, lấy mẫu mỗi 10 ms; mức tăng chỉ là ước tính bộ nhớ thêm trong forward. CUDA trả bộ nhớ tensor được PyTorch cấp phát, không phải toàn bộ VRAM của thiết bị. Không có phép đo điện năng hoặc GPU utilization.</p></div>
+        <div class="comparison-panel"><div class="comparison-heading"><h2>Tổng hợp các lượt đã lưu</h2></div><div class="table-wrap"><table class="history-table"><thead><tr><th>MODEL / CẤU HÌNH</th><th>LƯỢT</th><th>ẢNH KHÁC NHAU</th><th>TB ms</th><th>TRUNG VỊ ms</th><th>P95 ms</th><th>ẢNH/s</th><th>TB DICE</th><th>TB IOU</th><th>DICE PIXEL</th><th>IOU PIXEL</th><th>TB RAM MiB</th><th>TB RAM TĂNG MiB</th><th>TB LÕI CPU</th><th>TB VRAM TĂNG MiB</th><th>THAM SỐ M</th><th>GFLOPs</th></tr></thead><tbody id="history-summary"></tbody></table></div><p class="table-note">RAM là RSS của tiến trình server, lấy mẫu mỗi 10 ms. Mức tăng là ước tính bộ nhớ thêm trong forward. VRAM đo bộ nhớ tensor do PyTorch cấp phát.</p></div>
       </section>
       </section>
       <footer class="footer"><span>BTXRD · SEMINAR XỬ LÝ ẢNH</span><span>CÔNG CỤ NGHIÊN CỨU VÀ TRÌNH BÀY</span></footer>
@@ -139,6 +155,6 @@
     <details class="chart-detail-table"><summary>Bảng số đo</summary><div class="table-wrap"><table><thead><tr><th>THỜI ĐIỂM</th><th>ẢNH</th><th>MODEL</th><th>GIÁ TRỊ</th><th>ĐƠN VỊ</th><th>CẤU HÌNH</th><th>ID SỐ ĐO</th><th>MASK</th><th>TP</th><th>FP</th><th>FN</th></tr></thead><tbody id="detail-rows"></tbody></table></div></details>
   </div>
 </dialog>
-<script type="module" src="./app.js?v=20261128-sample-browse"></script>
+<script type="module" src="./app.js?v=20261202-three-models"></script>
 </body>
 </html>

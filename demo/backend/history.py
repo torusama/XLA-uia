@@ -9,8 +9,45 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-METRIC_KEYS = ("latency_ms", "dice", "iou", "params_m", "gflops", "cpu_seconds", "cpu_cores",
-               "rss_peak_mb", "rss_delta_mb", "gpu_peak_mb", "gpu_delta_mb", "tp", "fp", "fn")
+METRIC_KEYS = (
+    "latency_ms",
+    "dice",
+    "iou",
+    "precision",
+    "recall",
+    "pixel_accuracy",
+    "params_m",
+    "gflops",
+    "cpu_seconds",
+    "cpu_cores",
+    "rss_peak_mb",
+    "rss_delta_mb",
+    "gpu_peak_mb",
+    "gpu_delta_mb",
+    "tp",
+    "fp",
+    "fn",
+    "tn",
+)
+
+
+def _enrich_row_metrics(row):
+    """Derive available precision/recall from stored TP/FP/FN without fabricating missing TN."""
+    tp, fp, fn = row.get("tp"), row.get("fp"), row.get("fn")
+    counts_valid = all(isinstance(v, (int, float)) and math.isfinite(v) for v in (tp, fp, fn))
+    if row.get("precision") is None and counts_valid and (tp + fp) > 0:
+        row["precision"] = tp / (tp + fp)
+    if row.get("recall") is None and counts_valid and (tp + fn) > 0:
+        row["recall"] = tp / (tp + fn)
+    tn = row.get("tn")
+    if row.get("pixel_accuracy") is None and counts_valid and isinstance(tn, (int, float)) and math.isfinite(tn):
+        total = tp + fp + fn + tn
+        if total > 0:
+            row["pixel_accuracy"] = (tp + tn) / total
+    if counts_valid:
+        row["error_pixels"] = int(fp + fn)
+    else:
+        row["error_pixels"] = None
 
 
 class HistoryStore:
@@ -99,6 +136,7 @@ class HistoryStore:
             row = dict(record)
             row["config"] = json.loads(row["config"])
             row.update(json.loads(row.pop("metrics")))
+            _enrich_row_metrics(row)
             rows.append(row)
             grouped[row["config_id"]].append(row)
         summaries = []
@@ -106,7 +144,7 @@ class HistoryStore:
             summary = {"config_id": config_id, "model": runs[0]["model"],
                        "config": runs[0]["config"], "count": len(runs),
                        "unique_samples": len({row["sample_index"] for row in runs})}
-            for key in METRIC_KEYS:
+            for key in (*METRIC_KEYS, "error_pixels"):
                 numbers = [r[key] for r in runs if isinstance(r.get(key), (int, float))
                            and math.isfinite(r[key])]
                 summary[f"mean_{key}"] = sum(numbers) / len(numbers) if numbers else None
@@ -120,6 +158,20 @@ class HistoryStore:
                 tp, fp, fn = (sum(r[key] for r in counted) for key in ("tp", "fp", "fn"))
                 summary["micro_dice"] = 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 1.0
                 summary["micro_iou"] = tp / (tp + fp + fn) if tp + fp + fn else 1.0
+                summary["micro_precision"] = tp / (tp + fp) if (tp + fp) > 0 else None
+                summary["micro_recall"] = tp / (tp + fn) if (tp + fn) > 0 else None
+                summary["total_tp"] = tp
+                summary["total_fp"] = fp
+                summary["total_fn"] = fn
+                counted_tn = [r for r in counted if isinstance(r.get("tn"), (int, float))]
+                if len(counted_tn) == len(counted):
+                    tn = sum(r["tn"] for r in counted_tn)
+                    total_pixels = tp + fp + fn + tn
+                    summary["total_tn"] = tn
+                    summary["pixel_accuracy"] = (tp + tn) / total_pixels if total_pixels > 0 else None
+                else:
+                    summary["total_tn"] = None
+                    summary["pixel_accuracy"] = None
             summaries.append(summary)
         return {"rows": rows, "summaries": summaries, "total": total, "shown": len(rows),
                 "current_session": self.session, "sessions": [dict(row) for row in sessions]}

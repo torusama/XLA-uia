@@ -1,15 +1,16 @@
 import {chartTooltip, dismissChartTooltip, initChartTooltips} from './chart-tooltip.js?v=20261128-bars';
 import {isOverlapMetric, maskStatus, overlapRows} from './overlap-metrics.js';
-import {drawOverlapBars, recentRunRows} from './overlap-bars.js?v=20261128-history';
+import {drawOverlapBars, recentRunRows} from './overlap-bars.js?v=20261202-three-models';
+import {MODELS, historyModelId, LEGACY_VIT} from './models.js';
 
 const $ = (selector) => document.querySelector(selector);
-const MODELS = {vit: {name: 'ViT', color: '#137e75'}, efficientvit: {name: 'EfficientViT', color: '#c8773e'}};
+const historyModel = (id) => MODELS[id] || (id === 'vit' ? LEGACY_VIT : {name: id, color: '#64748b'});
 const METRICS = [
   {key: 'latency_ms', title: 'Thời gian suy luận', unit: 'ms', note: 'Thời gian forward trên từng ảnh. Giá trị thấp hơn tương ứng với suy luận nhanh hơn.', goal: 'THẤP HƠN TỐT HƠN'},
   {key: 'throughput_ips', title: 'Tốc độ xử lý', unit: 'ảnh/s', note: 'Quy đổi từ thời gian forward: 1.000 / thời gian tính bằng ms.', goal: 'CAO HƠN TỐT HƠN'},
   {key: 'dice', title: 'Dice', unit: '0–1', note: 'Mỗi cột là Dice của đúng ảnh trong một lượt chạy: 2TP / (2TP + FP + FN). GT và dự đoán cùng rỗng được quy ước = 1.', goal: 'CAO HƠN TỐT HƠN', digits: 6},
   {key: 'iou', title: 'Intersection over Union', unit: '0–1', note: 'Mỗi cột là IoU của đúng ảnh trong một lượt chạy: TP / (TP + FP + FN). GT và dự đoán cùng rỗng được quy ước = 1.', goal: 'CAO HƠN TỐT HƠN', digits: 6},
-  {key: 'rss_peak_mb', title: 'RAM của server', unit: 'MiB', note: 'Đỉnh RSS lấy mẫu mỗi 10 ms. Tiến trình server chứa cả hai model.', goal: 'BỘ NHỚ TIẾN TRÌNH'},
+  {key: 'rss_peak_mb', title: 'RAM của server', unit: 'MiB', note: 'Đỉnh RSS của tiến trình server, lấy mẫu mỗi 10 ms.', goal: 'BỘ NHỚ TIẾN TRÌNH'},
   {key: 'rss_delta_mb', title: 'RAM tăng thêm', unit: 'MiB', note: 'Phần bộ nhớ tiến trình tăng so với trước forward; là số đo ước tính.', goal: 'BỘ NHỚ TĂNG THÊM'},
   {key: 'cpu_cores', title: 'Mức sử dụng CPU', unit: 'lõi', note: 'CPU time chia wall time. Có thể lớn hơn 1 khi model sử dụng nhiều lõi.', goal: 'TÀI NGUYÊN CPU'},
   {key: 'gpu_delta_mb', title: 'VRAM tăng thêm', unit: 'MiB', note: 'Bộ nhớ tensor CUDA tăng trong forward. Chỉ có dữ liệu khi dùng GPU.', goal: 'TÀI NGUYÊN GPU'},
@@ -76,10 +77,12 @@ function drawChart(rows, metric, expandable = true, referenceRows = rows) {
   }
   header.append(heading, actions); card.append(header);
   const valid = rows.filter((r) => numeric(r[metric.key]));
-  const latest = Object.fromEntries(Object.keys(MODELS).map((id) => [id, valid.filter((r) => r.model === id).at(-1)]));
+  const chartModels = {...MODELS};
+  for (const {model} of allRows) chartModels[model] = historyModel(model);
+  const latest = Object.fromEntries(valid.map((r) => [r.model, r]));
   const values = node('div', undefined, 'metric-panel-values');
   values.title = 'Số đo mới nhất';
-  for (const [id, model] of Object.entries(MODELS)) {
+  for (const [id, model] of Object.entries(chartModels)) {
     const value = node('div', undefined, `metric-panel-value ${id}`);
     const row = latest[id];
     value.append(node('span', model.name, 'model-name'), node('strong', number(row?.[metric.key], metric.digits ?? 2)));
@@ -95,11 +98,11 @@ function drawChart(rows, metric, expandable = true, referenceRows = rows) {
     const gpuUnavailable = metric.key === 'gpu_delta_mb' && rows.length;
     const foregroundOnly = overlap && loaded && $('#history-mask').value === 'foreground';
     const title = gpuUnavailable ? 'Chưa có lượt chạy CUDA' : foregroundOnly ? 'Chưa có lượt ảnh có vùng u trong phạm vi đang chọn' : loaded ? 'Chưa có dữ liệu trong bộ lọc' : 'Đang tải số đo';
-    const note = gpuUnavailable ? 'Máy đang chạy CPU. Số đo VRAM sẽ xuất hiện khi sử dụng GPU.' : foregroundOnly ? 'Chạy ảnh có vùng u, tăng số lượt lịch sử hoặc chọn “Tất cả ảnh” để xem thêm GT rỗng.' : 'Mỗi ảnh được phân vùng sẽ thêm một điểm cho cả hai model.';
+    const note = gpuUnavailable ? 'Máy đang chạy CPU. Số đo VRAM sẽ xuất hiện khi sử dụng GPU.' : foregroundOnly ? 'Chạy ảnh có vùng u, tăng số lượt lịch sử hoặc chọn “Tất cả ảnh” để xem thêm GT rỗng.' : 'Mỗi lượt so sánh thêm một số đo cho từng mô hình đã chạy.';
     empty.append(node('strong', title), node('p', note)); wrap.append(empty);
   } else if (metric.kind === 'bar') {
     const max = Math.max(...valid.map((r) => r[metric.key]), 0.001), bars = node('div', undefined, 'model-bars');
-    for (const [id, model] of Object.entries(MODELS)) {
+    for (const [id, model] of Object.entries(chartModels)) {
       const value = latest[id]?.[metric.key], row = node('div', undefined, 'model-bar-row'), label = node('div', undefined, 'model-bar-label');
       label.append(node('span', model.name), node('strong', `${number(value)} ${metric.unit}`));
       const track = node('div', undefined, 'model-bar-track'), bar = node('div', undefined, `model-bar ${id}`);
@@ -108,21 +111,21 @@ function drawChart(rows, metric, expandable = true, referenceRows = rows) {
     }
     wrap.append(bars);
   } else if (overlap) {
-    drawOverlapBars(wrap, valid, referenceRows, metric, MODELS, number,
+    drawOverlapBars(wrap, valid, referenceRows, metric, chartModels, number,
       `${expandable ? 'panel' : 'detail'}:${metric.key}`, $('#history-axis').value === 'time', $('#history-mask').value);
   } else {
     const byTime = $('#history-axis').value === 'time';
     const groups = [...new Set(allRows.map((r) => r.group_id))], positions = new Map(groups.map((id, index) => [id, index]));
     const ordinals = new Map([...new Set(referenceRows.map((row) => row.group_id))].map((id, index) => [id, index + 1]));
     const times = allRows.map((r) => Date.parse(r.created_at)), first = Math.min(...times), last = Math.max(...times);
-    const max = overlap ? 1 : Math.max(...valid.map((r) => r[metric.key]), 0.001) * 1.12;
+    const max = Math.max(...valid.map((r) => r[metric.key]), 0.001) * 1.12;
     const expanded = !expandable;
     const width = expanded ? Math.max(280, $('#chart-dialog').clientWidth - 80) : 640;
     const height = expanded ? Math.max(260, Math.min(320, Math.round(innerHeight * 0.35))) : 240;
     const left = 58, right = width - 30, top = 22, bottom = height - 50;
     const x = (r) => left + (byTime ? (last === first ? 0.5 : (Date.parse(r.created_at) - first) / (last - first)) : groups.length === 1 ? 0.5 : positions.get(r.group_id) / (groups.length - 1)) * (right - left);
     const y = (value) => bottom - value / max * (bottom - top);
-    const svg = svgNode('svg', {viewBox: `0 0 ${width} ${height}`, role: 'group', 'aria-label': `${metric.title}: ViT và EfficientViT`});
+    const svg = svgNode('svg', {viewBox: `0 0 ${width} ${height}`, role: 'group', 'aria-label': `${metric.title} theo mô hình`});
     if (expanded) {
       svg.style.height = `${height}px`;
       svg.style.width = '100%';
@@ -139,13 +142,14 @@ function drawChart(rows, metric, expandable = true, referenceRows = rows) {
       series.get(key).push(r);
     });
     let seriesIndex = 0;
+    const solidSeriesCount = Object.keys(chartModels).length;
     for (const values of series.values()) {
-      const model = MODELS[values[0].model];
-      svg.append(svgNode('polyline', {points: values.map((r) => `${x(r)},${y(r[metric.key])}`).join(' '), fill: 'none', stroke: model.color, 'stroke-width': expanded ? 1.7 : 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': seriesIndex++ > 1 ? '6 4' : 'none'}));
+      const model = historyModel(values[0].model);
+      svg.append(svgNode('polyline', {points: values.map((r) => `${x(r)},${y(r[metric.key])}`).join(' '), fill: 'none', stroke: model.color, 'stroke-width': expanded ? 1.7 : 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': seriesIndex++ >= solidSeriesCount ? '6 4' : 'none'}));
       values.forEach((r) => {
-        const point = svgNode('g', {class: `plot-point${overlap ? ' overlap-point' : ''}`, 'data-run-id': r.id, 'data-value': r[metric.key]});
+        const point = svgNode('g', {class: 'plot-point', 'data-run-id': r.id, 'data-value': r[metric.key]});
         point.append(svgNode('circle', {cx: x(r), cy: y(r[metric.key]), r: 10, fill: 'transparent', class: 'plot-point-hit'}),
-          svgNode('circle', {cx: x(r), cy: y(r[metric.key]), r: overlap && r.model === 'efficientvit' ? 5 : 3, fill: overlap && r.model === 'efficientvit' ? 'none' : model.color, stroke: overlap ? model.color : '#fff', 'stroke-width': 1.5, class: 'plot-point-dot'}));
+          svgNode('circle', {cx: x(r), cy: y(r[metric.key]), r: 3, fill: model.color, stroke: '#fff', 'stroke-width': 1.5, class: 'plot-point-dot'}));
         tooltip.bind(point, r, model, ordinals.get(r.group_id));
         svg.append(point);
       });
@@ -167,8 +171,11 @@ function detailScopeKey() {
   return query.toString();
 }
 function detailRows() {
-  return (detailCache || lastData.rows).map((row) => ({...row,
-    throughput_ips: row.latency_ms > 0 ? 1000 / row.latency_ms : null}));
+  return (detailCache || lastData.rows).map(chartRow);
+}
+
+function chartRow(row) {
+  return {...row, model: historyModelId(row), throughput_ips: row.latency_ms > 0 ? 1000 / row.latency_ms : null};
 }
 async function loadDetailHistory() {
   const request = ++detailRequest;
@@ -225,7 +232,7 @@ function renderDetail(force = false) {
   const selected = metricRows(rows, metric);
   for (const r of [...selected].reverse()) {
     const row = node('tr');
-    [new Date(r.created_at).toLocaleString('vi-VN'), r.sample_name, MODELS[r.model].name,
+    [new Date(r.created_at).toLocaleString('vi-VN'), r.sample_name, historyModel(r.model).name,
       number(r[metric.key], metric.digits ?? 3), metric.unit, r.config_id.slice(0, 6), `#${r.id}`,
       isOverlapMetric(metric.key) ? maskStatus(r).text : '—',
       ...['tp', 'fp', 'fn'].map((key) => numeric(r[key]) ? String(r[key]) : '—')]
@@ -256,9 +263,9 @@ function openDetail(key) {
   loadDetailHistory();
 }
 function render(data) {
-  const rows = data.rows.map((r) => ({...r, throughput_ips: r.latency_ms > 0 ? 1000 / r.latency_ms : null}));
-  $('#history-count').textContent = `${data.shown} lượt đã lưu`;
-  $('#history-range').textContent = `Đang hiển thị ${data.shown} / ${data.total} lượt phù hợp bộ lọc`;
+  const rows = data.rows.map(chartRow);
+  $('#history-count').textContent = `${data.shown} số đo đã lưu`;
+  $('#history-range').textContent = `Đang hiển thị ${data.shown} / ${data.total} số đo phù hợp bộ lọc`;
   $('#history-updated').textContent = loaded ? `Cập nhật ${new Date().toLocaleTimeString('vi-VN')}` : 'Đang kết nối backend';
   $('#history-pairs').textContent = new Set(rows.map((r) => r.group_id)).size;
   $('#history-images').textContent = new Set(rows.map((r) => r.sample_index)).size;
@@ -273,7 +280,7 @@ function render(data) {
   }
   const table = $('#history-summary'); table.replaceChildren();
   data.summaries.forEach((s) => {
-    const row = node('tr'), identity = node('td', `${MODELS[s.model].name} · ${s.config_id.slice(0, 6)}`);
+    const row = node('tr'), identity = node('td', `${historyModel(historyModelId(s)).name} · ${s.config_id.slice(0, 6)}`);
     identity.append(node('small', `${s.config.device || '—'} · ngưỡng ${s.config.threshold ?? '—'} · checkpoint ${(s.config.checkpoint_sha256 || 'không rõ').slice(0, 8)}`)); row.append(identity);
     [s.count, s.unique_samples, number(s.mean_latency_ms), number(s.median_ms), number(s.p95_ms), number(s.throughput_ips), number(s.mean_dice, 3), number(s.mean_iou, 3), number(s.micro_dice, 3), number(s.micro_iou, 3), number(s.mean_rss_peak_mb, 1), number(s.mean_rss_delta_mb, 1), number(s.mean_cpu_cores), number(s.mean_gpu_delta_mb, 1), number(s.mean_params_m), number(s.mean_gflops)].forEach((value) => row.append(node('td', String(value)))); table.append(row);
   });
@@ -284,6 +291,7 @@ function render(data) {
 const JOB_STATES = {running: 'Đang so sánh', stopping: 'Đang dừng sau ảnh hiện tại', complete: 'Đã hoàn tất', stopped: 'Đã dừng', interrupted: 'Bị ngắt do backend khởi động lại', error: 'Gặp lỗi'};
 const REPORT_CHART_LABELS = {
   'accuracy.png': 'Độ chính xác',
+  'precision-recall.png': 'Precision / Recall',
   'paired-dice.png': 'Dice theo ảnh',
   'latency.png': 'Tốc độ',
   'complexity.png': 'Độ phức tạp',
@@ -343,12 +351,19 @@ async function showBatchReport(job) {
       ['Độ trễ trung vị (ms)', 'median_ms', 2], ['Độ trễ p95 (ms)', 'p95_ms', 2],
       ['Thông lượng (ảnh/s)', 'throughput_ips', 2],
     ];
+    const summaries = data.summaries;
+    const models = (data.models || Object.keys(summaries)).map((id) => ({
+      id, ...historyModel(historyModelId(summaries[id])),
+    }));
+    const headings = [node('th', 'Chỉ số'), ...models.map(({name}) => node('th', name))];
+    headings.forEach((heading) => { heading.scope = 'col'; });
+    $('#batch-report-columns').replaceChildren(...headings);
     const values = metrics.map(([label, key, digits, scale = 1]) => ({
       label,
       key,
-      models: Object.entries(MODELS).map(([model, info]) => {
-        const value = data.summaries[model][key];
-        return {name: info.name, text: number(numeric(value) ? value * scale : null, digits)};
+      models: models.map(({id, name, color}) => {
+        const value = summaries[id][key];
+        return {name, color, text: number(numeric(value) ? value * scale : null, digits)};
       }),
     }));
     $('#batch-report-metrics').replaceChildren(...values.map(({label, models}) => {
@@ -362,9 +377,11 @@ async function showBatchReport(job) {
       .map(({label, models}) => {
         const card = node('div', undefined, 'batch-highlight');
         const modelValues = node('div', undefined, 'batch-highlight-values');
-        modelValues.append(...models.map(({name, text}) => {
+        modelValues.append(...models.map(({name, color, text}) => {
           const value = node('div');
-          value.append(node('small', name), node('strong', text));
+          const label = node('small', name);
+          label.style.color = color;
+          value.append(label, node('strong', text));
           return value;
         }));
         card.append(node('h4', label), modelValues);
@@ -397,6 +414,7 @@ async function refreshBatch() {
         (selection.included_by_label.tumor ?? 0) + ' có u · ' +
         (selection.included_by_label.normal ?? 0) + ' bình thường'
       : 'Server này chưa có danh sách ảnh đã kiểm tra. Khởi động lại BoneScope với start-web.ps1.';
+    if (selection && !data.ready && data.total_samples) $('#batch-description').textContent += ' · Cần nạp đủ ba checkpoint để chạy.';
     if (!('preview' in data)) $('#batch-description').textContent = 'Khởi động lại server để bật preview trực tiếp.';
     $('#batch-stop').hidden = !activeJob;
     $('#batch-stop').disabled = batchActionPending || activeJob?.state === 'stopping';

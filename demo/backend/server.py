@@ -13,7 +13,13 @@ from urllib.parse import parse_qs, urlsplit
 from .batch import BatchRunner
 from .dataset import ROOT, TestDataset, png_bytes
 from .history import METRIC_KEYS, HistoryStore
-from .models import DEFAULT_EFFICIENTVIT_CHECKPOINT, DEFAULT_VIT_CHECKPOINT, ModelRegistry
+from .models import (
+    COMPARISON_MODELS,
+    DEFAULT_EFFICIENTVIT_CHECKPOINT,
+    DEFAULT_VIT_CHECKPOINT,
+    DEFAULT_VIT_LINEAR_CHECKPOINT,
+    ModelRegistry,
+)
 
 
 class DemoHandler(SimpleHTTPRequestHandler):
@@ -49,12 +55,17 @@ class DemoHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/batch":
             if self.batch is None:
                 return self.send_json({"error": "Batch service unavailable"}, 503)
-            return self.send_json({"jobs": self.batch.jobs(),
-                                   "preview": self.batch.preview(),
-                                   "ready": bool(self.batch.indices) and all(self.registry.statuses()[name]["ready"]
-                                                for name in ("vit", "efficientvit")),
-                                   "total_samples": len(self.batch.indices),
-                                   "selection": self.batch.selection_summary()})
+            statuses = self.registry.statuses()
+            order = self.batch.model_order() if hasattr(self.batch, "model_order") else tuple(statuses.keys())
+            return self.send_json({
+                "jobs": self.batch.jobs(),
+                "preview": self.batch.preview(),
+                "models": list(order),
+                "ready": bool(self.batch.indices) and bool(order)
+                and all(statuses[name]["ready"] for name in order),
+                "total_samples": len(self.batch.indices),
+                "selection": self.batch.selection_summary(),
+            })
         if parsed.path == "/api/batch/report":
             return self.send_comparison_report(parse_qs(parsed.query))
         if parsed.path in ("/api/history", "/api/history.csv"):
@@ -99,15 +110,31 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 return self.send_bytes(png_bytes(mask), "image/png")
             if parsed.path == "/api/predict":
                 model = args.get("model", [""])[0]
-                if model not in ("vit", "efficientvit"):
+                if model not in (*COMPARISON_MODELS, "vit"):
                     return self.send_json({"error": "Unknown model"}, 400)
                 result = self.registry.infer(model, image, mask)
+                recorded_model = (
+                    self.registry.canonical_name(model)
+                    if hasattr(self.registry, "canonical_name")
+                    else model
+                )
                 if self.history is not None:
-                    self.history.record(self.dataset.describe(index), "single", {model: result})
-                return self.send_json({"index": index, "model": model, "result": result})
+                    self.history.record(self.dataset.describe(index), "single", {recorded_model: result})
+                return self.send_json({
+                    "index": index,
+                    "model": model,
+                    "resolved_model": recorded_model,
+                    "result": result,
+                })
             if parsed.path == "/api/compare":
-                results = {name: self.registry.infer(name, image, mask)
-                           for name in ("vit", "efficientvit")}
+                raw_models = args.get("models", [""])[0]
+                if raw_models:
+                    selected = [item.strip() for item in raw_models.split(",") if item.strip()]
+                    if not selected or any(item not in (*COMPARISON_MODELS, "vit") for item in selected):
+                        return self.send_json({"error": "Unknown model"}, 400)
+                else:
+                    selected = list(COMPARISON_MODELS)
+                results = {name: self.registry.infer(name, image, mask) for name in selected}
                 if self.history is not None:
                     self.history.record(self.dataset.describe(index), "compare", results)
                 return self.send_json({"index": index, "models": results})
@@ -168,11 +195,18 @@ def main():
     default_vit = DEFAULT_VIT_CHECKPOINT if DEFAULT_VIT_CHECKPOINT.is_file() else None
     parser.add_argument("--vit-checkpoint", type=Path,
                         default=os.environ.get("XLA_VIT_CHECKPOINT") or default_vit)
+    parser.add_argument("--vit-detail-checkpoint", type=Path,
+                        default=os.environ.get("XLA_VIT_DETAIL_CHECKPOINT"))
+    default_vit_linear = (DEFAULT_VIT_LINEAR_CHECKPOINT
+                          if DEFAULT_VIT_LINEAR_CHECKPOINT.is_file() else None)
+    parser.add_argument("--vit-linear-checkpoint", type=Path,
+                        default=os.environ.get("XLA_VIT_LINEAR_CHECKPOINT") or default_vit_linear)
     default_efficientvit = (DEFAULT_EFFICIENTVIT_CHECKPOINT
                             if DEFAULT_EFFICIENTVIT_CHECKPOINT.is_file() else None)
     parser.add_argument("--efficientvit-checkpoint", type=Path,
                         default=os.environ.get("XLA_EFFICIENTVIT_CHECKPOINT") or default_efficientvit)
     parser.add_argument("--vit-threshold", type=float, default=0.5)
+    parser.add_argument("--vit-linear-threshold", type=float, default=0.5)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--history-db", type=Path, default=ROOT / "outputs/demo_history.sqlite3")
     args = parser.parse_args()
@@ -183,8 +217,16 @@ def main():
         print(f"BTXRD unavailable: {exc}", flush=True)
     if not 0 < args.vit_threshold < 1:
         parser.error("vit-threshold must be between 0 and 1")
-    DemoHandler.registry = ModelRegistry(args.vit_checkpoint, args.efficientvit_checkpoint,
-                                         vit_threshold=args.vit_threshold)
+    if not 0 < args.vit_linear_threshold < 1:
+        parser.error("vit-linear-threshold must be between 0 and 1")
+    DemoHandler.registry = ModelRegistry(
+        args.vit_checkpoint,
+        args.efficientvit_checkpoint,
+        vit_threshold=args.vit_threshold,
+        vit_detail_checkpoint=args.vit_detail_checkpoint,
+        vit_linear_checkpoint=args.vit_linear_checkpoint,
+        vit_linear_threshold=args.vit_linear_threshold,
+    )
     DemoHandler.history = HistoryStore(args.history_db)
     selection = DemoHandler.dataset.comparison_selection() if DemoHandler.dataset else None
     DemoHandler.batch = BatchRunner(DemoHandler.dataset, DemoHandler.registry, DemoHandler.history, selection)

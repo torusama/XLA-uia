@@ -14,6 +14,7 @@ import pytest
 from demo.backend.batch import BatchRunner
 from demo.backend.comparison_report import get_report
 from demo.backend.history import HistoryStore
+from demo.backend.models import COMPARISON_MODELS
 from demo.backend.server import DemoHandler
 
 
@@ -29,8 +30,11 @@ class Samples:
 
 
 class Models:
+    def __init__(self, names=("vit", "efficientvit")):
+        self.names = names
+
     def statuses(self):
-        return {name: {"ready": True} for name in ("vit", "efficientvit")}
+        return {name: {"ready": True} for name in self.names}
 
     def infer(self, name, image, mask):
         return {"ready": True, "dice": 0.5, "iou": 1 / 3, "latency_ms": 10,
@@ -79,27 +83,29 @@ def test_start_again_replays_every_sample_and_keeps_previous_job(tmp_path):
         assert [row["sample_index"] for row in rows] == [0, 0, 1, 1, 2, 2]
 
 
-def test_report_uses_only_pairs_from_the_saved_selection(tmp_path):
+@pytest.mark.parametrize("model_ids", [("vit", "efficientvit"), COMPARISON_MODELS])
+def test_report_uses_all_models_on_the_saved_selection(tmp_path, model_ids):
     pytest.importorskip("matplotlib")
     samples = Samples()
     selection = {"source_count": 3, "included_by_label": {"tumor": 2},
                  "included": [samples.describe(0), samples.describe(2)],
                  "excluded": [dict(samples.describe(1), reason="duplicate_image_bytes")]}
     store = HistoryStore(tmp_path / "report.sqlite3")
-    runner = BatchRunner(samples, Models(), store, selection)
+    runner = BatchRunner(samples, Models(model_ids), store, selection)
     job = runner.start()
     runner.thread.join(timeout=5)
     assert runner.jobs()[0]["report_ready"]
 
     overview, files = get_report(store, job)
     assert overview["image_count"] == 2
-    assert overview["summaries"]["vit"]["micro_dice"] == 0.5
+    assert runner.preview()["model_order"] == overview["models"] == list(model_ids)
+    assert all(overview["summaries"][model]["micro_dice"] == 0.5 for model in model_ids)
     with ZipFile(io.BytesIO(files["report.zip"])) as archive:
         assert archive.testzip() is None
         assert json.loads(archive.read("selection.json")) == selection
         rows = list(csv.DictReader(io.StringIO(archive.read("per-image.csv").decode("utf-8-sig"))))
         assert {(row["sample_index"], row["model"]) for row in rows} == {
-            (str(index), model) for index in (0, 2) for model in ("vit", "efficientvit")}
+            (str(index), model) for index in (0, 2) for model in model_ids}
         assert all(archive.read(f"charts/{file}") == files[file] for file in overview["charts"])
 
 
@@ -188,6 +194,7 @@ def test_preview_keeps_each_output_with_its_own_image_and_does_not_rerun(tmp_pat
 
     class PausedModels(Models):
         def __init__(self):
+            super().__init__()
             self.calls = []
 
         def infer(self, name, image, mask):
