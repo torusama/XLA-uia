@@ -135,7 +135,7 @@ powershell -ExecutionPolicy Bypass -File .\start-web.ps1
 
 Mở `http://127.0.0.1:8765` khi terminal báo server sẵn sàng. Chọn **So sánh** để xem mask của ba model trên cùng ảnh hoặc chạy cả tập test đã lọc. Nhấn **Ctrl+C** để dừng server. Thêm `-Port 8766` nếu cổng mặc định đang bận.
 
-Launcher tải archive BTXRD, danh sách ảnh test và hai checkpoint public, tổng khoảng 410 MB. Script kiểm tra SHA-256 và dùng lại file ở các lần sau. Lần đầu tải ViT Linear (327 MiB) cần Kaggle CLI và tài khoản có quyền xem notebook riêng tư. Nếu đã có checkpoint, đặt file ở đường dẫn trong bảng hoặc dùng `XLA_VIT_LINEAR_CHECKPOINT` để chỉ tới file.
+Launcher tải archive BTXRD, danh sách ảnh test và hai checkpoint public, tổng khoảng 410 MB. Script kiểm tra SHA-256 và dùng lại file ở các lần sau. Lần đầu tải ViT Linear (327 MiB) cần Kaggle CLI đã đăng nhập; checkpoint được tải từ phiên bản 1 của notebook public. Nếu đã có checkpoint, đặt file ở đường dẫn trong bảng hoặc dùng `XLA_VIT_LINEAR_CHECKPOINT` để chỉ tới file.
 
 | Gói public trên Kaggle | Nội dung |
 | --- | --- |

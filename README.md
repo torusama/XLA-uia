@@ -135,7 +135,7 @@ powershell -ExecutionPolicy Bypass -File .\start-web.ps1
 
 Open `http://127.0.0.1:8765` when the server reports that it is ready. Select **So sánh** to compare the models on one image or run the filtered test set. Press **Ctrl+C** to stop the server. Add `-Port 8766` if the default port is busy.
 
-The launcher downloads the public BTXRD archive, test manifest, and two public checkpoints (about 410 MB). It verifies SHA-256 and reuses local files on later runs. The first download of ViT Linear (327 MiB) uses the Kaggle CLI and an account with access to the private notebook. If you received the checkpoint separately, place it at the path below or set `XLA_VIT_LINEAR_CHECKPOINT` to its location.
+The launcher downloads the public BTXRD archive, test manifest, and two public checkpoints (about 410 MB). It verifies SHA-256 and reuses local files on later runs. The first download of ViT Linear (327 MiB) uses the Kaggle CLI, requires a signed-in Kaggle account, and comes from version 1 of the public notebook. If you received the checkpoint separately, place it at the path below or set `XLA_VIT_LINEAR_CHECKPOINT` to its location.
 
 | Public Kaggle release | Contents |
 | --- | --- |

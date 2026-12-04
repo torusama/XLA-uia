@@ -13,7 +13,8 @@ DATASET = "vtan2405/bonescope-btxrd-splits"
 CHECKPOINTS = "vtan2405/bonescope-btxrd-checkpoints"
 DATASET_VERSION = 2
 CHECKPOINTS_VERSION = 1
-LINEAR_KERNEL = "vtan2405/xla-btxrd-vit-linear-vs-baselines"
+# Version 1 contains the trained output; later metadata-only saves have no output.
+LINEAR_KERNEL = "vtan2405/xla-btxrd-vit-linear-vs-baselines/1"
 LINEAR_SHA256 = "086c2a0aae01b6305fd71dcdba13fee1a2c38da505f678d911ee81800d561dd7"
 
 
@@ -40,7 +41,7 @@ def prepare_linear_checkpoint(destination, digest):
         return
     kaggle = shutil.which("kaggle")
     if not kaggle:
-        raise OSError("Kaggle CLI with access to the private notebook is required for the first download")
+        raise OSError("Kaggle CLI with a signed-in Kaggle account is required for the first download")
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     print(f"Downloading {destination.name} from Kaggle...", flush=True)
