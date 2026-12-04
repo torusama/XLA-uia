@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img alt="English" src="material/language-en.svg"></a>
-  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/language-vi.svg"></a>
+  <a href="README.md"><img alt="English" src="material/language-en-v2.svg"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/language-vi-v2.svg"></a>
 </p>
 
 <p align="center">
