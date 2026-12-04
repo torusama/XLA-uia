@@ -53,11 +53,33 @@ Mỗi cặp gồm ảnh X-quang, ground truth và mask dự đoán của ba mô 
 
 ## Kiến trúc
 
-Cả ba mô hình nhận ảnh X-quang RGB 224 × 224 đã chuẩn hóa theo ImageNet. Demo nội suy logit lên 224 × 224, áp sigmoid rồi lấy ngưỡng 0,5 để tạo mask. Backend so mask dự đoán với polygon BTXRD đã raster hóa, gửi lớp phủ và chỉ số lên web, rồi lưu kết quả vào SQLite.
+### Pipeline dữ liệu và suy luận
+
+```mermaid
+flowchart LR
+    A["Ảnh X-quang BTXRD + polygon"] --> B["RGB 224×224 + mask ground truth"]
+    B --> C["Chuẩn hóa ImageNet"]
+    C --> D["ViT-Detail / ViT Linear / EfficientViT"]
+    D --> E["Logit 224×224 → sigmoid → ngưỡng 0,5"]
+    B --> F["So sánh mask dự đoán với ground truth"]
+    E --> F
+    F --> G["Mask, chỉ số và lịch sử SQLite"]
+```
+
+Loader chuyển ảnh X-quang sang RGB và tô tất cả polygon annotation vào một mask nhị phân; ảnh bình thường có mask rỗng. Loader huấn luyện kiểm tra kích thước ảnh gốc và annotation là 224 × 224. Demo chuẩn hóa cả ba model theo ImageNet với mean `(0.485, 0.456, 0.406)` và độ lệch chuẩn `(0.229, 0.224, 0.225)`. Mỗi model trả một logit foreground cho mỗi pixel ở kích thước 224 × 224; sigmoid và ngưỡng mặc định 0,5 tạo mask dự đoán.
+
+Với mỗi ảnh, backend đối chiếu các pixel dự đoán với ground truth để tính TP, FP, FN và TN. Dice là `2TP / (2TP + FP + FN)`, IoU là `TP / (TP + FP + FN)`; khi cả hai mask đều rỗng, hai điểm được quy ước bằng 1. Backend gửi lớp phủ màu và chỉ số lên web, đồng thời lưu lịch sử suy luận vào SQLite. Demo cục bộ chạy một lượt forward; kết quả test Kaggle bên dưới dùng thêm TTA lật ngang.
 
 ### ViT-B/16 với linear decoder
 
-Encoder tạo lưới patch token 14 × 14. Một lớp tuyến tính dùng chung với 769 tham số tạo logit foreground cho từng token, sau đó nội suy bilinear lên kích thước ảnh. Mã nguồn nằm ở `src/xla/models/vit_linear.py`.
+```mermaid
+flowchart LR
+    I["RGB 224×224"] --> P["Patch 16×16"] --> V["Encoder ViT-B/16"]
+    V --> T["196 patch token × 768"] --> L["Linear dùng chung 768→1"]
+    L --> R["Logit 14×14"] --> U["Nội suy bilinear"] --> O["Logit 224×224"]
+```
+
+Encoder pretrained ImageNet thêm CLS token và embedding vị trí, rồi đưa chuỗi qua 12 block Transformer. Đầu ra CLS được bỏ. Một lớp tuyến tính dùng chung ánh xạ mỗi patch token từ 768 đặc trưng thành một logit foreground: `768` trọng số và `1` bias, tổng **769 tham số decoder**. 196 logit được đưa về lưới 14 × 14 rồi nội suy; decoder này không có nhánh CNN skip. Mã nguồn nằm ở `src/xla/models/vit_linear.py`.
 
 ### ViT-B/16 với kết nối tắt tích chập
 
@@ -106,6 +128,19 @@ flowchart LR
 | Đầu mask | Ba khối MBConv có nối tắt và conv 1×1 tạo logit 28×28×1, sau đó nội suy bilinear về kích thước ảnh. |
 
 Adapter của demo nằm ở `demo/backend/models.py`. Revision EfficientViT được ghi trong `docs/sources.md`.
+
+### Quy trình huấn luyện và đánh giá
+
+Ba lượt train Kaggle dùng cùng dữ liệu đã lọc: **1.302 ảnh train có u**, 562 ảnh validation và 561 ảnh test. Loader train lật ngang với xác suất 0,5 và xoay tối đa ±15° với xác suất 0,5, áp dụng cùng phép biến đổi cho ảnh và mask. Validation và test không dùng augmentation ngẫu nhiên.
+
+| Cấu hình | ViT-Detail và ViT Linear | EfficientViT-Seg-B1 |
+| --- | --- | --- |
+| Khởi tạo | Encoder torchvision ViT-B/16 pretrained ImageNet-1K | Backbone timm EfficientViT-B1 pretrained ImageNet-1K |
+| Optimizer | AdamW: backbone `2e-5`, decoder `2e-4` | AdamW: toàn model `2e-4` |
+| Cấu hình chung | 50 epoch, batch 8, seed 42, weight decay `0,01`; cosine schedule về `1e-6` | Giống hai model ViT |
+| Loss | BCE với trọng số foreground 10 cộng soft Dice gộp batch, smoothing 1 | Giống hai model ViT |
+
+Chọn checkpoint có **Dice foreground gộp pixel trên validation** cao nhất ở ngưỡng 0,5; tập test không tham gia chọn checkpoint. ViT-Detail được chọn ở epoch 32 và ViT Linear ở epoch 30. Khi chấm test Kaggle, model lấy trung bình xác suất từ ảnh gốc và ảnh lật ngang sau khi lật đầu ra về chiều gốc, rồi lấy ngưỡng 0,5. Demo web không dùng TTA, nên số đo demo và kết quả Kaggle không cùng quy trình suy luận. Cấu hình đầy đủ nằm trong `docs/experiments.md` và các notebook tại `notebooks/`.
 
 ### Cây thư mục
 

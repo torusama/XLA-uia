@@ -53,11 +53,33 @@ Each pair shows an X-ray, its ground truth, and all three predicted masks alongs
 
 ## Architecture
 
-All three models take a 224 × 224 RGB X-ray with ImageNet normalization. The demo resizes each model's logits to 224 × 224, applies sigmoid, and thresholds at 0.5. The backend compares the masks against the rasterized BTXRD polygons, sends overlays and metrics to the browser, and stores measurements in SQLite.
+### Data and inference pipeline
+
+```mermaid
+flowchart LR
+    A["BTXRD X-ray + polygon annotations"] --> B["224×224 RGB + binary ground truth"]
+    B --> C["ImageNet normalization"]
+    C --> D["ViT-Detail / ViT Linear / EfficientViT"]
+    D --> E["224×224 logits → sigmoid → threshold 0.5"]
+    B --> F["Compare prediction with ground truth"]
+    E --> F
+    F --> G["Masks, metrics and SQLite history"]
+```
+
+The loader converts the X-ray to RGB and fills all annotation polygons into one binary mask; normal images have an empty mask. The training loader validates the original image and annotation dimensions as 224 × 224. The demo uses ImageNet mean `(0.485, 0.456, 0.406)` and standard deviation `(0.229, 0.224, 0.225)` for all three models. Each model returns one foreground logit per pixel at 224 × 224; sigmoid and the default threshold of 0.5 produce the binary prediction.
+
+For every image, the backend compares predicted and ground-truth pixels as TP, FP, FN and TN. Dice is `2TP / (2TP + FP + FN)` and IoU is `TP / (TP + FP + FN)`; both are 1 when both masks are empty. It returns the colored overlay and measurements to the browser and stores inference history in SQLite. The local demo uses a single forward pass; the Kaggle test results below use horizontal-flip test-time augmentation (TTA).
 
 ### ViT-B/16 with a linear decoder
 
-The encoder produces a 14 × 14 grid of patch tokens. A shared linear layer with 769 parameters maps each token to a foreground logit, followed by bilinear upsampling. The implementation is in `src/xla/models/vit_linear.py`.
+```mermaid
+flowchart LR
+    I["224×224 RGB"] --> P["16×16 patches"] --> V["ViT-B/16 encoder"]
+    V --> T["196 patch tokens × 768"] --> L["Shared linear 768→1"]
+    L --> R["14×14 logits"] --> U["Bilinear upsampling"] --> O["224×224 logits"]
+```
+
+The ImageNet-pretrained encoder adds a CLS token and position embeddings, then processes the sequence through 12 Transformer blocks. The CLS output is discarded. One shared linear layer maps each remaining patch token from 768 features to one foreground logit: `768` weights plus `1` bias, or **769 decoder parameters**. The 196 logits are reshaped into a 14 × 14 grid and upsampled; this decoder has no CNN skip branch. The implementation is in `src/xla/models/vit_linear.py`.
 
 ### ViT-B/16 with convolutional skip connections
 
@@ -106,6 +128,19 @@ flowchart LR
 | Mask head | Three residual MBConv blocks and a 1×1 convolution produce 28×28×1 logits before bilinear upsampling to the input size. |
 
 The demo adapter is in `demo/backend/models.py`. The upstream revision is recorded in `docs/sources.md`.
+
+### Training and evaluation protocol
+
+The three Kaggle runs use the same filtered data: **1,302 tumor-positive training images**, 562 validation images and 561 test images. The training loader applies horizontal flips with probability 0.5 and rotations up to ±15° with probability 0.5, using the same transform for image and mask. Validation and test are not randomly augmented.
+
+| Setting | ViT-Detail and ViT Linear | EfficientViT-Seg-B1 |
+| --- | --- | --- |
+| Initialization | torchvision ViT-B/16 ImageNet-1K encoder | timm EfficientViT-B1 ImageNet-1K backbone |
+| Optimizer | AdamW: backbone `2e-5`, decoder `2e-4` | AdamW: full model `2e-4` |
+| Shared settings | 50 epochs, batch size 8, seed 42, weight decay `0.01`; cosine schedule to `1e-6` | Same |
+| Loss | Weighted BCE with foreground weight 10 plus batch soft Dice loss, smoothing 1 | Same |
+
+The checkpoint with the highest **pixel-pooled foreground Dice on validation** at threshold 0.5 is selected; the test split does not select the checkpoint. The chosen ViT-Detail and ViT Linear checkpoints are from epochs 32 and 30, respectively. For Kaggle test scoring, the model averages probabilities for the original image and a horizontal flip after restoring the flipped output's orientation, then thresholds the average at 0.5. The web demo omits TTA, so its measurements should not be treated as the same protocol as the Kaggle results. See `docs/experiments.md` and the notebooks in `notebooks/` for the full configurations.
 
 ### Repository tree
 
