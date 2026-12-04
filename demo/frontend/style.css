@@ -43,6 +43,10 @@ h1, h2, h3 { font-family: 'Manrope', sans-serif; }
 .breadcrumb span { margin: 0 12px; color: #b3c0c9; }
 .breadcrumb strong { color: #40636e; }
 .top-meta { display: flex; gap: 15px; align-items: center; }
+.language-switch { display: flex; gap: 5px; margin-left: auto; padding-left: 16px; }
+.language-switch button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #496671; font-size: 11px; font-weight: 700; }
+.language-switch button[aria-pressed="true"] { background: #e5f2ef; border-color: #a9cfc4; color: #165c51; }
+.language-switch img { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; }
 .top-divider { height: 12px; width: 1px; background: #ccd9e0; }
 .page, .footer { max-width: 1440px; margin: auto; }
 .page { display: grid; grid-template-columns: minmax(0, 1fr) 220px; column-gap: 18px; }

@@ -1,4 +1,4 @@
-import {initHistory, refreshHistory} from './history.js?v=20261202-three-models';
+import {initHistory, refreshHistory} from './history.js?v=20261204-language';
 import {MODELS, MODEL_IDS} from './models.js';
 
 const $ = (selector) => document.querySelector(selector);

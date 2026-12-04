@@ -28,14 +28,32 @@ CHARTS = {
     "resources.png": "RAM, CPU và VRAM",
 }
 REPORT_LOCK = threading.Lock()
+CHART_TEXT_EN = {
+    "Độ chính xác và dự đoán nhầm": "Accuracy and false positives",
+    "Precision, Recall và độ chính xác pixel": "Precision, recall and pixel accuracy",
+    "Dice từng ảnh có u": "Dice per tumor image",
+    "Phân bố độ trễ và thông lượng": "Latency distribution and throughput",
+    "Số tham số và GFLOPs": "Parameter count and GFLOPs",
+    "RAM, CPU và VRAM": "RAM, CPU and VRAM",
+    "Không có số đo (N/A)": "No measurements (N/A)",
+    "Điểm bằng nhau": "Equal scores",
+    "Dice gộp": "Micro Dice", "IoU gộp": "Micro IoU", "Điểm": "Score",
+    "Ảnh thường tô nhầm": "Normal images with false positives", "Tỷ lệ": "Rate",
+    "Precision gộp": "Micro precision", "Recall gộp": "Micro recall",
+    "Độ trễ mỗi ảnh": "Latency per image", "Độ trễ p95": "p95 latency",
+    "Thông lượng forward": "Forward throughput", "ảnh/s": "images/s",
+    "Số tham số": "Parameters", "triệu": "millions",
+    "Phép tính mỗi lượt": "Operations per inference", "RAM tăng thêm": "RAM increase",
+    "lõi tương đương": "equivalent cores", "VRAM tăng thêm": "VRAM increase",
+}
 
 
-def get_report(history, job_id):
+def get_report(history, job_id, language="vi"):
     if not re.fullmatch(r"[a-f0-9]{32}", job_id):
         raise LookupError("Lượt so sánh không tồn tại")
     # Matplotlib font/render state is shared by all HTTP threads.
     with REPORT_LOCK:
-        return build_report(history, job_id)
+        return build_report(history, job_id, language)
 
 
 def _ordered_models(model_names):
@@ -45,7 +63,7 @@ def _ordered_models(model_names):
 
 
 @lru_cache(maxsize=3)
-def build_report(history, job_id):
+def build_report(history, job_id, language="vi"):
     with history.connect() as connection:
         job = connection.execute("SELECT * FROM batch_jobs WHERE id=?", (job_id,)).fetchone()
     if job is None:
@@ -92,10 +110,10 @@ def build_report(history, job_id):
         "included_by_label": selection["included_by_label"],
         "models": list(models),
         "model_labels": {model: MODEL_STYLES.get(model, {"label": model})["label"] for model in models},
-        "charts": CHARTS,
+        "charts": {name: CHART_TEXT_EN.get(title, title) if language == "en" else title for name, title in CHARTS.items()},
         "summaries": summaries,
     }
-    files = render_charts(summaries, by_model, models)
+    files = render_charts(summaries, by_model, models, language)
     buffer = io.BytesIO()
     with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
         for name, content in files.items():
@@ -137,13 +155,15 @@ def make_csv(rows, fields):
     return output.getvalue().encode("utf-8-sig")
 
 
-def render_charts(summaries, rows, models=("vit", "efficientvit")):
+def render_charts(summaries, rows, models=("vit", "efficientvit"), language="vi"):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
     labels = [MODEL_STYLES.get(model, {"label": model})["label"] for model in models]
     colors = [MODEL_STYLES.get(model, {"color": "#64748b"})["color"] for model in models]
     files = {}
+    def tr(text):
+        return CHART_TEXT_EN.get(text, text) if language == "en" else text
 
     def bars(axis, key, title, unit, upper=None):
         values = [summaries[model].get(key) for model in models]
@@ -154,7 +174,7 @@ def render_charts(summaries, rows, models=("vit", "efficientvit")):
             else:
                 axis.text(index, 0.05, "N/A", ha="center", transform=axis.get_xaxis_transform())
         axis.set_xticks(range(len(labels)), labels, fontsize=9)
-        axis.set(title=title, ylabel=unit)
+        axis.set(title=tr(title), ylabel=tr(unit))
         axis.set_ylim(0, upper or max((value or 0) for value in values) * 1.25 or 1)
 
     def boxes(axis, key, title, unit):
@@ -175,10 +195,10 @@ def render_charts(summaries, rows, models=("vit", "efficientvit")):
             else:
                 axis.text(index, 0.4, "N/A", ha="center", transform=axis.get_xaxis_transform())
         axis.set_xticks(range(len(labels)), labels, fontsize=9)
-        axis.set(xlim=(-0.55, len(models) - 0.45), title=title, ylabel=unit)
+        axis.set(xlim=(-0.55, len(models) - 0.45), title=tr(title), ylabel=tr(unit))
         axis.set_ylim(bottom=0)
         if not available:
-            axis.text(0.5, 0.6, "Không có số đo (N/A)", ha="center", transform=axis.transAxes)
+            axis.text(0.5, 0.6, tr("Không có số đo (N/A)"), ha="center", transform=axis.transAxes)
 
     def paired_dice(axis, model_x, model_y):
         scores_x = {row["sample_index"]: row["dice"] for row in rows[model_x] if row["sample_label"] == "tumor"}
@@ -187,7 +207,7 @@ def render_charts(summaries, rows, models=("vit", "efficientvit")):
         label_x = MODEL_STYLES.get(model_x, {"label": model_x})["label"]
         label_y = MODEL_STYLES.get(model_y, {"label": model_y})["label"]
         color_x = MODEL_STYLES.get(model_x, {"color": "#0f766e"})["color"]
-        axis.plot([0, 1], [0, 1], "--", color="#7a909c", label="Điểm bằng nhau")
+        axis.plot([0, 1], [0, 1], "--", color="#7a909c", label=tr("Điểm bằng nhau"))
         axis.scatter(
             [scores_x[i] for i in indices],
             [scores_y[i] for i in indices],
@@ -211,7 +231,7 @@ def render_charts(summaries, rows, models=("vit", "efficientvit")):
             layout="constrained",
             facecolor="white",
         )
-        figure.suptitle(CHARTS[name], fontsize=13, fontweight="bold", color="#172c35")
+        figure.suptitle(tr(CHARTS[name]), fontsize=13, fontweight="bold", color="#172c35")
         for axis, (draw, *args) in zip(figure.subplots(1, len(panels), squeeze=False)[0], panels):
             draw(axis, *args)
             axis.set_axisbelow(True)

@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img alt="English" src="material/language-en-v2.svg"></a>
-  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/language-vi-v2.svg"></a>
+  <a href="README.md"><img alt="English" src="material/readme-language-en.svg"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/readme-language-vi.svg"></a>
 </p>
 
 <p align="center">
@@ -37,13 +37,19 @@ BoneScope là project seminar so sánh **ViT-Detail**, **ViT Linear** và **Effi
 
 ## Minh họa
 
-![Cùng một ảnh BTXRD, ground truth và mask của ViT-Detail, ViT Linear và EfficientViT](material/three-model-comparison.png)
+Mỗi cặp gồm ảnh X-quang, ground truth và mask dự đoán của ba mô hình, đặt cạnh các chỉ số tương ứng.
 
-*Cùng một ảnh X-quang và ground truth đặt cạnh mask dự đoán của ba mô hình.*
-
-| Phân vùng qua từng ảnh · 10 giây | Báo cáo và lịch sử suy luận · 11 giây |
+| Ví dụ 1 · Phân vùng | Ví dụ 1 · Chỉ số |
 | :---: | :---: |
-| ![So sánh mask của các mô hình trên từng ảnh X-quang](material/live-segmentation-loop.webp) | ![Xem biểu đồ báo cáo và lịch sử Dice](material/inference-history-loop.webp) |
+| ![Ảnh X-quang, ground truth và dự đoán của ba mô hình ở ví dụ thứ nhất](material/1a.png) | ![Dice, IoU và các chỉ số suy luận ở ví dụ thứ nhất](material/1b.png) |
+
+| Ví dụ 2 · Phân vùng | Ví dụ 2 · Chỉ số |
+| :---: | :---: |
+| ![Ảnh X-quang, ground truth và dự đoán của ba mô hình ở ví dụ thứ hai](material/2a.png) | ![Dice, IoU và các chỉ số suy luận ở ví dụ thứ hai](material/2b.png) |
+
+| Lịch sử suy luận · 20 giây | So sánh mô hình · 21 giây |
+| :---: | :---: |
+| ![Xem lịch sử suy luận và các chỉ số](material/vid-01-loop.webp) | ![So sánh mask của các mô hình trên từng ảnh X-quang](material/vid-02-loop.webp) |
 
 ## Kiến trúc
 

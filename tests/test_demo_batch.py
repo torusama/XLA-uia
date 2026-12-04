@@ -100,6 +100,10 @@ def test_report_uses_all_models_on_the_saved_selection(tmp_path, model_ids):
     assert overview["image_count"] == 2
     assert runner.preview()["model_order"] == overview["models"] == list(model_ids)
     assert all(overview["summaries"][model]["micro_dice"] == 0.5 for model in model_ids)
+    english, english_files = get_report(store, job, "en")
+    assert english["charts"]["accuracy.png"] == "Accuracy and false positives"
+    assert english_files["accuracy.png"] != files["accuracy.png"]
+    assert english["summaries"] == overview["summaries"]
     with ZipFile(io.BytesIO(files["report.zip"])) as archive:
         assert archive.testzip() is None
         assert json.loads(archive.read("selection.json")) == selection

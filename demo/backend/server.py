@@ -154,7 +154,8 @@ class DemoHandler(SimpleHTTPRequestHandler):
         job_id = query.get("job_id", [""])[0]
         filename = query.get("file", [""])[0]
         try:
-            overview, files = get_report(self.history, job_id)
+            language = query.get("lang", ["vi"])[0]
+            overview, files = get_report(self.history, job_id, "en" if language == "en" else "vi")
         except LookupError as exc:
             return self.send_json({"error": str(exc)}, 404)
         except ValueError as exc:

@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img alt="English" src="material/language-en-v2.svg"></a>
-  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/language-vi-v2.svg"></a>
+  <a href="README.md"><img alt="English" src="material/readme-language-en.svg"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/readme-language-vi.svg"></a>
 </p>
 
 <p align="center">
@@ -37,13 +37,19 @@ BoneScope compares **ViT-Detail**, **ViT Linear**, and **EfficientViT-Seg-B1** f
 
 ## Demo
 
-![One BTXRD image, its ground truth, and masks predicted by ViT-Detail, ViT Linear, and EfficientViT](material/three-model-comparison.png)
+Each pair shows an X-ray, its ground truth, and all three predicted masks alongside the corresponding metrics.
 
-*The same X-ray and ground truth are shown alongside all three predicted masks.*
-
-| Live segmentation · 10 s | Batch reports and inference history · 11 s |
+| Example 1 · Segmentation | Example 1 · Metrics |
 | :---: | :---: |
-| ![Compare model masks on successive X-rays](material/live-segmentation-loop.webp) | ![Explore batch charts and Dice history](material/inference-history-loop.webp) |
+| ![X-ray, ground truth and three model predictions for the first example](material/1a.png) | ![Dice, IoU and inference metrics for the first example](material/1b.png) |
+
+| Example 2 · Segmentation | Example 2 · Metrics |
+| :---: | :---: |
+| ![X-ray, ground truth and three model predictions for the second example](material/2a.png) | ![Dice, IoU and inference metrics for the second example](material/2b.png) |
+
+| Inference history · 20 s | Model comparison · 21 s |
+| :---: | :---: |
+| ![Explore inference history and metrics](material/vid-01-loop.webp) | ![Compare model masks on successive X-rays](material/vid-02-loop.webp) |
 
 ## Architecture
 

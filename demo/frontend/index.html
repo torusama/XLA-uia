@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261204-sample-panel">
+  <link rel="stylesheet" href="./style.css?v=20261204-language">
 </head>
 <body>
 <div class="app-shell">
@@ -24,7 +24,7 @@
     <div class="sidebar-bottom"><span class="eyebrow">SEMINAR PROJECT</span><p>Nhìn sâu hơn<br>vào ảnh X-quang.</p><span>BTXRD / TEST SET</span></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div class="breadcrumb">DỰ ÁN SEMINAR <span>/</span> <strong id="breadcrumb">VIT-DETAIL</strong></div><div class="top-meta"><span>BTXRD DATASET</span><span class="top-divider"></span><span>PHÂN VÙNG ẢNH</span></div></header>
+    <header class="topbar"><div class="breadcrumb">DỰ ÁN SEMINAR <span>/</span> <strong id="breadcrumb">VIT-DETAIL</strong></div><div class="top-meta"><span>BTXRD DATASET</span><span class="top-divider"></span><span>PHÂN VÙNG ẢNH</span></div><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="en" aria-label="English" title="English"><img src="./flag-gb.svg" alt=""> EN</button><button type="button" data-language="vi" aria-label="Tiếng Việt" title="Tiếng Việt"><img src="./flag-vn.svg" alt=""> VI</button></div></header>
     <section class="page">
       <div class="page-heading"><div><div class="section-label"><span class="green-line"></span> KHÔNG GIAN PHÂN TÍCH</div><h1 id="page-title">ViT-Detail<span class="title-period">.</span></h1><p id="page-description" class="page-description">ViT-B/16 với nhánh CNN đa tỉ lệ để bổ sung chi tiết cho mask.</p></div><div class="model-badge"><span>TẬP DỮ LIỆU</span><strong>BTXRD · Test</strong></div></div>
       <section id="sample-bar" class="sample-bar" aria-label="Chọn ảnh">
@@ -155,6 +155,7 @@
     <details class="chart-detail-table"><summary>Bảng số đo</summary><div class="table-wrap"><table><thead><tr><th>THỜI ĐIỂM</th><th>ẢNH</th><th>MODEL</th><th>GIÁ TRỊ</th><th>ĐƠN VỊ</th><th>CẤU HÌNH</th><th>ID SỐ ĐO</th><th>MASK</th><th>TP</th><th>FP</th><th>FN</th></tr></thead><tbody id="detail-rows"></tbody></table></div></details>
   </div>
 </dialog>
-<script type="module" src="./app.js?v=20261202-three-models"></script>
+<script type="module" src="./i18n.js?v=20261204-dynamic-translations"></script>
+<script type="module" src="./app.js?v=20261204-language"></script>
 </body>
 </html>

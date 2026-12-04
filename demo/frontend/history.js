@@ -26,6 +26,7 @@ let batchBusy = false;
 let batchActionPending = false;
 let activeJob = null;
 let reportJob = null;
+let reportRequest = 0;
 let detailSignature = '';
 let chartSignature = '';
 let onBatchProgress = () => {};
@@ -327,6 +328,7 @@ async function showBatchReport(job) {
   const id = job?.id ?? null;
   if (id === reportJob) return;
   reportJob = id;
+  const request = ++reportRequest;
   $('#batch-report').hidden = !id;
   const summary = $('#batch-report-summary'), highlights = $('#batch-report-highlights');
   summary.hidden = true;
@@ -338,12 +340,12 @@ async function showBatchReport(job) {
   $('#batch-chart-image').removeAttribute('src');
   if (!id) return;
   status.textContent = 'Đang tạo biểu đồ và file tải xuống…';
-  const url = '/api/batch/report?job_id=' + encodeURIComponent(id);
+  const url = '/api/batch/report?job_id=' + encodeURIComponent(id) + '&lang=' + document.documentElement.lang;
   try {
     const response = await fetch(url);
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Chưa thể tạo báo cáo.');
-    if (id !== reportJob) return;
+    if (request !== reportRequest) return;
     const metrics = [
       ['Dice pixel gộp', 'micro_dice', 4], ['IoU pixel gộp', 'micro_iou', 4],
       ['Dice trung bình ảnh có u', 'tumor_mean_dice', 4],
@@ -393,9 +395,16 @@ async function showBatchReport(job) {
     download.hidden = false;
     summary.hidden = false;
   } catch (error) {
-    if (id === reportJob) status.textContent = error.message + ' Tải lại trang để thử lại.';
+    if (request === reportRequest) status.textContent = error.message + ' Tải lại trang để thử lại.';
   }
 }
+window.addEventListener('languagechange', () => {
+  if (reportJob) {
+    const id = reportJob;
+    reportJob = null;
+    showBatchReport({id});
+  }
+});
 async function refreshBatch() {
   if (batchBusy) return;
   batchBusy = true;
