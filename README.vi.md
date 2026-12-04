@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-555555?style=for-the-badge"></a>
-  <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-2F6F9F?style=for-the-badge"></a>
+  <a href="README.md"><img alt="English" src="material/language-en.svg"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="material/language-vi.svg"></a>
 </p>
 
 <p align="center">
