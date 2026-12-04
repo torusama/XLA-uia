@@ -6,14 +6,17 @@
   Xem dự đoán của ViT-Detail, ViT Linear và EfficientViT cạnh mask ground truth trên BTXRD.
 </p>
 
-<p align="center">Tiếng Việt · English in <code>README.md</code></p>
+<p align="center">
+  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-555555?style=for-the-badge"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-2F6F9F?style=for-the-badge"></a>
+</p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&amp;logoColor=white">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&amp;logoColor=white">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&amp;logoColor=black">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&amp;logoColor=white">
-  <img alt="Kaggle" src="https://img.shields.io/badge/Kaggle-147CB3?logo=kaggle&amp;logoColor=white">
+  <img alt="Kaggle" src="https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&amp;logoColor=white">
 </p>
 
 <p align="center"><strong>Seminar Xử lý ảnh · Phân vùng u xương trên BTXRD</strong></p>
@@ -38,19 +41,9 @@ BoneScope là project seminar so sánh **ViT-Detail**, **ViT Linear** và **Effi
 
 *Cùng một ảnh X-quang và ground truth đặt cạnh mask dự đoán của ba mô hình.*
 
-<details>
-<summary><strong>Xem clip phân vùng qua từng ảnh</strong> · 10 giây</summary>
-
-![BoneScope chuyển giữa ViT-Detail, ViT Linear và EfficientViT rồi so sánh mask của cả ba trên hai ảnh X-quang](material/live-segmentation-loop.webp)
-
-</details>
-
-<details>
-<summary><strong>Xem clip báo cáo và lịch sử suy luận</strong> · 11 giây</summary>
-
-![BoneScope chuyển qua các biểu đồ của báo cáo rồi mở lịch sử Dice của cả ba mô hình](material/inference-history-loop.webp)
-
-</details>
+| Phân vùng qua từng ảnh · 10 giây | Báo cáo và lịch sử suy luận · 11 giây |
+| :---: | :---: |
+| ![So sánh mask của các mô hình trên từng ảnh X-quang](material/live-segmentation-loop.webp) | ![Xem biểu đồ báo cáo và lịch sử Dice](material/inference-history-loop.webp) |
 
 ## Kiến trúc
 

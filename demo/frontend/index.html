@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261202-three-models">
+  <link rel="stylesheet" href="./style.css?v=20261204-sample-panel">
 </head>
 <body>
 <div class="app-shell">
@@ -40,7 +40,7 @@
       <section id="model-view" aria-label="Kết quả của mô hình">
         <div class="scan-grid">
           <article class="scan-card"><div class="scan-head"><div><h2>Ảnh X-quang</h2></div><span class="panel-tag">BTXRD</span></div><div class="scan-stage"><img id="single-input-image" class="sample-image" alt="Ảnh X-quang của mẫu đang xem"><p class="stage-placeholder">Chưa có ảnh</p></div><p class="scan-caption">Ảnh gốc trong tập test.</p></article>
-          <article class="scan-card"><div class="scan-head"><div><span class="panel-kicker">GROUND TRUTH</span><h2>Vùng gán nhãn</h2></div><span class="panel-tag">MASK THẬT</span></div><div class="scan-stage"><img class="truth-image" alt="Ground truth của mẫu đang xem"><p class="stage-placeholder">Chưa có mask</p></div><p class="scan-caption">Vùng trắng là tổn thương được gán nhãn.</p></article>
+          <article class="scan-card"><div class="scan-head"><div><h2>Vùng gán nhãn</h2></div><span class="panel-tag">MASK THẬT</span></div><div class="scan-stage"><img class="truth-image" alt="Ground truth của mẫu đang xem"><p class="stage-placeholder">Chưa có mask</p></div><p class="scan-caption">Vùng trắng là tổn thương được gán nhãn.</p></article>
           <article class="scan-card"><div class="scan-head"><div><h2 id="result-title">Kết quả ViT-Detail</h2></div><span class="result-tag" id="model-result-status">CHƯA SẴN SÀNG</span></div><div class="scan-stage"><div class="model-layer" id="model-layer" hidden><img class="sample-image" alt="Ảnh X-quang"><img id="model-mask" class="mask-overlay" alt="Mask mô hình dự đoán"></div><div class="stage-message" id="model-message">Mô hình chưa được kết nối.</div></div><p id="single-output-caption" class="scan-caption">Vùng màu là mask dự đoán.</p></article>
         </div>
         <section class="model-summary"><div><span class="field-label">TRẠNG THÁI MÔ HÌNH</span><p id="model-status">Đang kiểm tra...</p></div><div><span class="field-label">DICE · ẢNH NÀY</span><p id="model-dice">—</p></div><div><span class="field-label">IOU · ẢNH NÀY</span><p id="model-iou">—</p></div><div><span class="field-label">SUY LUẬN</span><p id="model-time">—</p></div></section>

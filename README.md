@@ -6,14 +6,17 @@
   Explore bone tumor masks on X-rays and compare ViT-Detail, ViT Linear, and EfficientViT on BTXRD.
 </p>
 
-<p align="center">English · Tiếng Việt trong <code>README.vi.md</code></p>
+<p align="center">
+  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-2F6F9F?style=for-the-badge"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t-555555?style=for-the-badge"></a>
+</p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&amp;logoColor=white">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&amp;logoColor=white">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&amp;logoColor=black">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&amp;logoColor=white">
-  <img alt="Kaggle" src="https://img.shields.io/badge/Kaggle-147CB3?logo=kaggle&amp;logoColor=white">
+  <img alt="Kaggle" src="https://img.shields.io/badge/Kaggle-20BEFF?logo=kaggle&amp;logoColor=white">
 </p>
 
 <p align="center"><strong>Digital Image Processing Seminar · BTXRD Bone Tumor Segmentation</strong></p>
@@ -38,19 +41,9 @@ BoneScope compares **ViT-Detail**, **ViT Linear**, and **EfficientViT-Seg-B1** f
 
 *The same X-ray and ground truth are shown alongside all three predicted masks.*
 
-<details>
-<summary><strong>Watch live segmentation</strong> · 10 s</summary>
-
-![BoneScope switches between ViT-Detail, ViT Linear, and EfficientViT and compares their masks on successive X-rays](material/live-segmentation-loop.webp)
-
-</details>
-
-<details>
-<summary><strong>Watch batch reports and inference history</strong> · 11 s</summary>
-
-![BoneScope switches among batch charts and opens the three-model Dice history](material/inference-history-loop.webp)
-
-</details>
+| Live segmentation · 10 s | Batch reports and inference history · 11 s |
+| :---: | :---: |
+| ![Compare model masks on successive X-rays](material/live-segmentation-loop.webp) | ![Explore batch charts and Dice history](material/inference-history-loop.webp) |
 
 ## Architecture
 
